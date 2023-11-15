@@ -20,7 +20,7 @@ const swaggerToApi = async (option = {}) => {
             name: item.name,
             output: outputDir,
             modular: true,
-            templates: path.resolve(__dirname, './templates'),
+            templates:option.templatesPath,
             httpClientType: "axios", // or "fetch"
             generateRouteTypes: true,
             hooks: {

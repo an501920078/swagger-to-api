@@ -5,6 +5,7 @@ const vscode = require('vscode');
 const swaggerToApi = require('./transition')
 const getWorkspaceFolder = require('./utils/getWorkspaceFolder')
 const getConfig = require('./utils/getConfig')
+const getTemplatesPath = require('./utils/getTemplatesPath')
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 
@@ -29,9 +30,10 @@ function activate(context) {
 	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
 		// The code you place here will be executed every time your command is executed
 		// Display a message box to the user
-		const configData = await getConfig()
+		const [configData, templatesPath] = await Promise.all([getConfig(), getTemplatesPath()])
 		const option = {
 			workspaceFolder: configData.workspaceFolder ?? getWorkspaceFolder(),
+			templatesPath: templatesPath,
 			swaggerUrls: configData.swaggerUrls ?? [],
 		}
 		try {
