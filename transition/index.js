@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const swaggerToApi = async (option = {}) => {
-    const toApi = async (item) => {
+    const toApi = async (/** @type {{ swagger: string; url: string; name: any; }} */ item) => {
         const objParams = { url: '' }
         if (item.swagger === '3.0') {
             objParams.url = item.url
@@ -72,7 +72,7 @@ export default api`
     }
 
     const getArr = []
-    option?.swaggerUrls?.forEach(item => {
+    option?.swaggerUrls?.forEach((/** @type {any} */ item) => {
         getArr.push(toApi(item))
     })
     await Promise.all(getArr)

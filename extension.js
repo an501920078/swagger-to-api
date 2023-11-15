@@ -4,6 +4,7 @@
 const vscode = require('vscode');
 const swaggerToApi = require('./transition')
 const getWorkspaceFolder = require('./utils/getWorkspaceFolder')
+const getConfig = require('./utils/getConfig')
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 
@@ -19,7 +20,7 @@ function activate(context) {
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
 	// The commandId parameter must match the command field in package.json
-	let disposable = vscode.commands.registerCommand('swagger-to-api.helloWorld', function () {
+	let disposable = vscode.commands.registerCommand('swagger-to-api.helloWorld', async function () {
 		// The code you place here will be executed every time your command is executed
 
 		// Display a message box to the user
@@ -28,18 +29,13 @@ function activate(context) {
 	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
 		// The code you place here will be executed every time your command is executed
 		// Display a message box to the user
-		const workspaceFolder = getWorkspaceFolder()
+		const configData = await getConfig()
+		const option = {
+			workspaceFolder: configData.workspaceFolder ?? getWorkspaceFolder(),
+			swaggerUrls: configData.swaggerUrls ?? [],
+		}
 		try {
-			await swaggerToApi({
-				workspaceFolder: workspaceFolder,
-				swaggerUrls: [
-					{
-						name: 'ORG',
-						url: "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
-						swagger: "2.0",
-					},
-				]
-			})
+			await swaggerToApi(option)
 			vscode.window.showInformationMessage('swagger-to-api 转换完成');
 		} catch (error) {
 			console.log(error)
