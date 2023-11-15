@@ -1,8 +1,9 @@
-import { swaggerToApi } from "./transition/index"
+// import { swaggerToApi } from "./transition/index"
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 const vscode = require('vscode');
-
+const swaggerToApi = require('./transition')
+const getWorkspaceFolder = require('./utils/getWorkspaceFolder')
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 
@@ -27,8 +28,10 @@ function activate(context) {
 	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
 		// The code you place here will be executed every time your command is executed
 		// Display a message box to the user
+		const workspaceFolder = getWorkspaceFolder()
 		try {
 			await swaggerToApi({
+				workspaceFolder: workspaceFolder,
 				swaggerUrls: [
 					{
 						name: 'ORG',
@@ -43,11 +46,11 @@ function activate(context) {
 			vscode.window.showErrorMessage(String(error));
 		}
 	});
-	context.subscriptions.push(disposable);
+	context.subscriptions.push(disposable, transitionCommand);
 }
 
 // This method is called when your extension is deactivated
-function deactivate() {}
+function deactivate() { }
 
 module.exports = {
 	activate,

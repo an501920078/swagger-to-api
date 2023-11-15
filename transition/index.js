@@ -1,9 +1,9 @@
-import { generateApi, generateTemplates } from "swagger-typescript-api"
-import * as fs from 'fs';
-import * as path from 'path';
-import axios from "axios"
+const { generateApi } = require('swagger-typescript-api');
+const axios = require('axios');
+const fs = require('fs');
+const path = require('path');
 
-export const swaggerToApi = async (option) => {
+const swaggerToApi = async (option = {}) => {
     const toApi = async (item) => {
         const objParams = { url: '' }
         if (item.swagger === '3.0') {
@@ -14,7 +14,7 @@ export const swaggerToApi = async (option) => {
             objParams.spec = data.data
         }
 
-        const outputDir = path.resolve(`./src/api/${item.name}`);
+        const outputDir = path.resolve(option.workspaceFolder, `./src/api/${item.name}`);
         const baseUrl = item.url.split('/swagger/')[0]
         await generateApi({
             name: item.name,
@@ -77,3 +77,5 @@ export default api`
     })
     await Promise.all(getArr)
 }
+
+module.exports = swaggerToApi;
