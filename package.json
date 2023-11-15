@@ -22,7 +22,24 @@
         "title": "Transition Swagger",
         "category": "Transition Swagger"
       }
-    ]
+    ],
+    "keybindings": [
+      {
+        "command": "swagger-to-api.transition",
+        "key": "ctrl+shift+t",
+        "mac": "cmd+shift+t",
+        "when": "resourceExtname =~ /.[jt]sx?/"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "swagger-to-api.transition",
+          "group": "1_swagger-to-api",
+          "when": "resourceExtname =~ /.[jt]sx?/"
+        }
+      ]
+    }
   },
   "scripts": {
     "lint": "eslint .",
