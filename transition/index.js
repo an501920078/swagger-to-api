@@ -1,0 +1,79 @@
+import { generateApi, generateTemplates } from "swagger-typescript-api"
+import * as fs from 'fs';
+import * as path from 'path';
+import axios from "axios"
+
+export const swaggerToApi = async (option) => {
+    const toApi = async (item) => {
+        const objParams = { url: '' }
+        if (item.swagger === '3.0') {
+            objParams.url = item.url
+        } else {
+            const instance = axios.create();
+            const data = await instance.get(item.url);
+            objParams.spec = data.data
+        }
+
+        const outputDir = path.resolve(`./src/api/${item.name}`);
+        const baseUrl = item.url.split('/swagger/')[0]
+        await generateApi({
+            name: item.name,
+            output: outputDir,
+            modular: true,
+            templates: path.resolve(__dirname, './templates'),
+            httpClientType: "axios", // or "fetch"
+            generateRouteTypes: true,
+            hooks: {
+                onPrepareConfig: (currentConfiguration) => {
+                    currentConfiguration.apiConfig.baseUrl = baseUrl
+                }
+            },
+            codeGenConstructs: (struct) => ({
+                Keyword: {
+                    Number: "number",
+                    String: "string",
+                    Boolean: "boolean",
+                    Any: "any",
+                    Void: "void",
+                    Unknown: "unknown",
+                    Null: "null",
+                    Undefined: "undefined",
+                    Object: "any",
+                    File: "File",
+                    Date: "Date",
+                    Type: "type",
+                    Enum: "enum",
+                    Interface: "interface",
+                    Array: "Array",
+                    Record: "Record",
+                    Intersection: "&",
+                    Union: "|",
+                },
+            }),
+            ...objParams
+        })
+        const indexPath = path.resolve(outputDir, 'index.ts')
+        fs.access(indexPath, (err) => {
+            if (!err) {
+                console.error('myfile already exists');
+                return;
+            }
+            const content =
+                `import { Api } from "./Api";
+//import AddInterceptor from "../AxiosInterceptor"
+const api = new Api({baseURL:"${baseUrl}"})
+//AddInterceptor(api.instance)
+export default api`
+            fs.appendFile(indexPath, content, (err) => {
+                if (err) throw err;
+                console.log('The file has been saved!');
+            })
+        })
+    }
+
+    const getArr = []
+    option?.swaggerUrls?.forEach(item => {
+        getArr.push(toApi(item))
+    })
+    await Promise.all(getArr)
+}

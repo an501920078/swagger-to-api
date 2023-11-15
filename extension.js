@@ -1,3 +1,4 @@
+import { swaggerToApi } from "./transition/index"
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 const vscode = require('vscode');
@@ -23,7 +24,25 @@ function activate(context) {
 		// Display a message box to the user
 		vscode.window.showInformationMessage('Hello World from swagger-to-api!');
 	});
-
+	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
+		// The code you place here will be executed every time your command is executed
+		// Display a message box to the user
+		try {
+			await swaggerToApi({
+				swaggerUrls: [
+					{
+						name: 'ORG',
+						url: "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
+						swagger: "2.0",
+					},
+				]
+			})
+			vscode.window.showInformationMessage('swagger-to-api 转换完成');
+		} catch (error) {
+			console.log(error)
+			vscode.window.showErrorMessage(String(error));
+		}
+	});
 	context.subscriptions.push(disposable);
 }
 
