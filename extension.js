@@ -21,12 +21,12 @@ function activate(context) {
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
 	// The commandId parameter must match the command field in package.json
-	let disposable = vscode.commands.registerCommand('swagger-to-api.helloWorld', async function () {
-		// The code you place here will be executed every time your command is executed
+	// let disposable = vscode.commands.registerCommand('swagger-to-api.helloWorld', async function () {
+	// 	// The code you place here will be executed every time your command is executed
 
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from swagger-to-api!');
-	});
+	// 	// Display a message box to the user
+	// 	vscode.window.showInformationMessage('Hello World from swagger-to-api!');
+	// });
 	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
 		// The code you place here will be executed every time your command is executed
 		// Display a message box to the user
@@ -44,7 +44,7 @@ function activate(context) {
 			vscode.window.showErrorMessage(String(error));
 		}
 	});
-	context.subscriptions.push(disposable, transitionCommand);
+	context.subscriptions.push(transitionCommand);
 }
 
 // This method is called when your extension is deactivated
