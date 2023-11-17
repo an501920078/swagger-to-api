@@ -9,7 +9,8 @@
         {
             "name": "ORG",
             "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
-            "swagger": "2.0"
+            "swagger": "2.0",
+            "options":{}  //可选
         }
     ]
 }
@@ -19,6 +20,7 @@
 * `name`: 添加API名称，保持唯一.
 * `url`: swagger地址.
 * `swagger`: swagger版本号，可选参数为 `2.0` | `3.0`， 不填默认为`2.0`.
+* `options`: 会作为参数传入generateApi，覆盖默认参数.
 
 * 完成配置后使用右键 `转换Swagger到API` 
 * 快捷键 `ctrl+shift+t`  or `cmd+shift+t` 

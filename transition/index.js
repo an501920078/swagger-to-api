@@ -5,7 +5,7 @@ const path = require('path');
 const { TransitionFolder } = require('../utils/Constant')
 
 const swaggerToApi = async (option = {}) => {
-    const toApi = async (/** @type {{ swagger: string; url: string; name: any; }} */ item) => {
+    const toApi = async (/** @type {{ swagger: string; url: string; name: any; options:object|undefined }} */ item) => {
         const objParams = { url: '' }
         if (item.swagger === '3.0') {
             objParams.url = item.url
@@ -18,7 +18,7 @@ const swaggerToApi = async (option = {}) => {
         const outputDir = path.resolve(option.workspaceFolder, `./src/api/${item.name}`);
         const baseUrl = item.url.split('/swagger/')[0]
         await generateApi({
-            ...item,
+            name: item.name,
             output: outputDir,
             modular: true,
             templates: option.templatesPath,
@@ -51,7 +51,8 @@ const swaggerToApi = async (option = {}) => {
                     Union: "|",
                 },
             }),
-            ...objParams
+            ...objParams,
+            ...(item.options ?? {})
         })
         const indexPath = path.resolve(outputDir, 'index.ts')
         fs.access(indexPath, (err) => {
