@@ -1,8 +1,18 @@
 # swagger-to-api README
 
-创建 `swaggerToApiConfig.json` 文件，在项目根目录中，添加URL配置:
 
-格式如下
+# 添加默认配置文件
+
+* vscode命令行`Ctrl+Shift+P` => 输入选择 `添加swagger默认配置文件`，创建默认配置文件`swaggerToApiConfig.cjs`
+
+* 或手动添加配置文件也可，支持`swaggerToApiConfig.json` `swaggerToApiConfig.js` 文件名称
+
+* `js`以及`cjs`请使用commonjs规范!
+
+
+# 配置文件说明
+
+配置文件格式如下
 ```json
 {
     "swaggerUrls": [
@@ -10,9 +20,10 @@
             "name": "ORG",
             "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
             "swagger": "2.0",
-            "options":{}  //可选
+            "options":{}  //可选 单个
         }
-    ]
+    ],
+    "options":{}  //可选 整体
 }
 ```
 
@@ -20,7 +31,7 @@
 * `name`: 添加API名称，保持唯一.
 * `url`: swagger地址.
 * `swagger`: swagger版本号，可选参数为 `2.0` | `3.0`， 不填默认为`2.0`.
-* `options`: 会作为参数传入generateApi，覆盖默认参数.
+* `options`: 会作为参数传入generateApi，覆盖默认参数. 单个item配置高于 整体优先级
 
 * 完成配置后使用右键 `转换Swagger到API` 
 * 快捷键 `ctrl+shift+t`  or `cmd+shift+t` 
@@ -35,6 +46,7 @@
 * 详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
 
 * 创建后转换时会自动读取项目下模板文件进行转换
+
 
 # 附加功能
 

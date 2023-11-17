@@ -2,7 +2,7 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 const vscode = require('vscode');
-const { swaggerToApi, copyTemplates } = require('./transition')
+const { swaggerToApi, copyTemplates, copyConfigFile } = require('./transition')
 const getWorkspaceFolder = require('./utils/getWorkspaceFolder')
 const getConfig = require('./utils/getConfig')
 const getTemplatesPath = require('./utils/getTemplatesPath')
@@ -63,7 +63,21 @@ function activate(context) {
 		}
 	});
 
-	context.subscriptions.push(transitionCommand, addTemplatesCommand);
+	const addConfigCommand = vscode.commands.registerCommand('swagger-to-api.addconfig', async () => {
+		const workspaceFolder = getWorkspaceFolder().workspaceFolderFsPath
+		if (workspaceFolder) {
+			try {
+				copyConfigFile(workspaceFolder)
+				vscode.window.showInformationMessage('config 已生成默认模板');
+			} catch (error) {
+				vscode.window.showErrorMessage(String(error));
+			}
+		} else {
+			vscode.window.showErrorMessage('获取当前工作区失败');
+		}
+	});
+
+	context.subscriptions.push(transitionCommand, addTemplatesCommand, addConfigCommand);
 }
 
 // This method is called when your extension is deactivated
