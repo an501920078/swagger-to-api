@@ -18,7 +18,7 @@ const swaggerToApi = async (option = {}) => {
         const outputDir = path.resolve(option.workspaceFolder, `./src/api/${item.name}`);
         const baseUrl = item.url.split('/swagger/')[0]
         await generateApi({
-            name: item.name,
+            ...item,
             output: outputDir,
             modular: true,
             templates: option.templatesPath,

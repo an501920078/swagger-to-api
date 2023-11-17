@@ -1,9 +1,13 @@
 # Change Log
 
-All notable changes to the "swagger-to-api" extension will be documented in this file.
+All info about changes
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+# Released
 
-## [Unreleased]
+[1.1.0] - 2023-11-17
 
-- Initial release
+- 添加每个输出的option可以从json中配置
+
+[1.0.0] - 2023-11-17
+
+- 初始化项目，添加基础功能
