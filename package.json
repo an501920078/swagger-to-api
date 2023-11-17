@@ -11,6 +11,10 @@
   "categories": [
     "Other"
   ],
+  "repository": {
+		"type": "gitee",
+		"url": "https://gitee.com/an501920/swagger-to-api.git"
+	},
   "activationEvents": [],
   "main": "./extension.js",
   "contributes": {
