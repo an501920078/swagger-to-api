@@ -1,6 +1,6 @@
 {
   "name": "swagger-to-api",
-  "icon": "images/flutter.png",
+  "icon": "images/swagger.png",
   "displayName": "swagger-to-api",
   "description": "转换swagger到TS快捷开发工具",
   "publisher": "liujieqiang",
