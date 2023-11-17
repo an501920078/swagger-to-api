@@ -17,7 +17,12 @@
     "commands": [
       {
         "command": "swagger-to-api.transition",
-        "title": "Transition Swagger",
+        "title": "转换Swagger到API",
+        "category": "Transition Swagger"
+      },
+      {
+        "command": "swagger-to-api.addtemplates",
+        "title": "添加swagger转换模板",
         "category": "Transition Swagger"
       }
     ],

@@ -1,15 +1,17 @@
 const vscode = require('vscode');
 const getWorkspaceFolder = () => {
-    let workspaceFolder=''
+    let workspaceFolderFsPath = ''
+    let workspaceFolderUri
     const editor = vscode.window.activeTextEditor;
     if (editor) {
         const currentDocumentUri = editor.document.uri;
         const selectedWorkspaceFolder = vscode.workspace.getWorkspaceFolder(currentDocumentUri)
         if (selectedWorkspaceFolder) {
-            workspaceFolder = selectedWorkspaceFolder.uri.fsPath
+            workspaceFolderUri = selectedWorkspaceFolder.uri
+            workspaceFolderFsPath = workspaceFolderUri.fsPath
         }
     }
-    return workspaceFolder
+    return { workspaceFolderFsPath, workspaceFolderUri }
 }
 
 module.exports = getWorkspaceFolder;

@@ -2,6 +2,7 @@ const { generateApi } = require('swagger-typescript-api');
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
+const { TransitionFolder } = require('../utils/Constant')
 
 const swaggerToApi = async (option = {}) => {
     const toApi = async (/** @type {{ swagger: string; url: string; name: any; }} */ item) => {
@@ -20,7 +21,7 @@ const swaggerToApi = async (option = {}) => {
             name: item.name,
             output: outputDir,
             modular: true,
-            templates:option.templatesPath,
+            templates: option.templatesPath,
             httpClientType: "axios", // or "fetch"
             generateRouteTypes: true,
             hooks: {
@@ -78,4 +79,10 @@ export default api`
     await Promise.all(getArr)
 }
 
-module.exports = swaggerToApi;
+const copyTemplates = async (/** @type {string} */targetPath) => {
+    const templatesPath = path.resolve(__dirname, './templates')
+    const targetFullPath = path.resolve(targetPath, `./${TransitionFolder}`)
+    fs.cpSync(templatesPath, targetFullPath, { recursive: true })
+}
+
+module.exports = { swaggerToApi, copyTemplates };

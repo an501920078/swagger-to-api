@@ -2,7 +2,7 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 const vscode = require('vscode');
-const swaggerToApi = require('./transition')
+const { swaggerToApi, copyTemplates } = require('./transition')
 const getWorkspaceFolder = require('./utils/getWorkspaceFolder')
 const getConfig = require('./utils/getConfig')
 const getTemplatesPath = require('./utils/getTemplatesPath')
@@ -32,7 +32,7 @@ function activate(context) {
 		// Display a message box to the user
 		const [configData, templatesPath] = await Promise.all([getConfig(), getTemplatesPath()])
 		const option = {
-			workspaceFolder: configData.workspaceFolder ?? getWorkspaceFolder(),
+			workspaceFolder: configData.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
 			templatesPath: templatesPath,
 			swaggerUrls: configData.swaggerUrls ?? [],
 		}
@@ -44,7 +44,22 @@ function activate(context) {
 			vscode.window.showErrorMessage(String(error));
 		}
 	});
-	context.subscriptions.push(transitionCommand);
+
+	const addTemplatesCommand = vscode.commands.registerCommand('swagger-to-api.addtemplates', async () => {
+		const workspaceFolder = getWorkspaceFolder().workspaceFolderFsPath
+		if (workspaceFolder) {
+			try {
+				copyTemplates(workspaceFolder)
+				vscode.window.showInformationMessage('templates 已复制到当前根目录');
+			} catch (error) {
+				vscode.window.showErrorMessage(String(error));
+			}
+		} else {
+			vscode.window.showErrorMessage('获取当前工作区失败');
+		}
+	});
+
+	context.subscriptions.push(transitionCommand, addTemplatesCommand);
 }
 
 // This method is called when your extension is deactivated

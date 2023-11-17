@@ -27,5 +27,5 @@ vscode命令行`Ctrl+Shift+P` => 输入选择 `Transition Swagger`
 
 # 高级功能
 
-根目录下创建 swaggerToApiTemplates 文件夹 将对应模板文件放入其中，详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
+根目录下创建 `swaggerToApiTemplates` 文件夹 将对应模板文件放入其中，详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
 创建后转换时会自动读取项目下模板文件进行转换

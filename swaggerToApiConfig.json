@@ -1,9 +1,0 @@
-{
-    "swaggerUrls": [
-        {
-            "name": "ORG",
-            "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
-            "swagger": "2.0"
-        }
-    ]
-}
