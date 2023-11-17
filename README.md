@@ -20,16 +20,20 @@
 * `url`: swagger地址.
 * `swagger`: swagger版本号，可选参数为 `2.0` | `3.0`， 不填默认为`2.0`.
 
-完成配置后使用右键 `转换Swagger到API` 
-快捷键 `ctrl+shift+t`  or `cmd+shift+t` 
-vscode命令行`Ctrl+Shift+P` => 输入选择 `转换Swagger到API`
-任意指令完成API转换
+* 完成配置后使用右键 `转换Swagger到API` 
+* 快捷键 `ctrl+shift+t`  or `cmd+shift+t` 
+* vscode命令行`Ctrl+Shift+P` => 输入选择 `转换Swagger到API`
+* 任意指令完成API转换
 
 # 高级功能
 
-根目录下创建 `swaggerToApiTemplates` 文件夹 将对应模板文件放入其中
-或vscode命令行`Ctrl+Shift+P` => 输入选择 `添加swagger转换模板`
+* 根目录下创建 `swaggerToApiTemplates` 文件夹 将对应模板文件放入其中
+* 或vscode命令行`Ctrl+Shift+P` => 输入选择 `添加swagger转换模板`
 
-详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
+* 详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
 
-创建后转换时会自动读取项目下模板文件进行转换
+* 创建后转换时会自动读取项目下模板文件进行转换
+
+# 附加功能
+
+* `workspaceFolder` 字段支持全路径输出转换路径
