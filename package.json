@@ -1,6 +1,6 @@
 {
   "name": "swagger-to-api",
-  "icon": "images/openai-transparent.png",
+  "icon": "images/flutter.png",
   "displayName": "swagger-to-api",
   "description": "转换swagger到TS快捷开发工具",
   "publisher": "liujieqiang",
