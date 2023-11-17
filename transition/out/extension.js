@@ -1,1 +1,0 @@
-(()=>{var e={941:e=>{e.exports=function(e){console.log(e)}}},r={},o=function o(t){var n=r[t];if(void 0!==n)return n.exports;var s=r[t]={exports:{}};return e[t](s,s.exports,o),s.exports}(941),t=exports;for(var n in o)t[n]=o[n];o.__esModule&&Object.defineProperty(t,"__esModule",{value:!0})})();

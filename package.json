@@ -55,6 +55,6 @@
   },
   "dependencies": {
     "axios": "^1.6.2",
-    "swagger-typescript-api": "^13.0.3"
+    "swagger-typescript-api": "file:swagger-typescript-api-13.0.3.tgz"
   }
 }
