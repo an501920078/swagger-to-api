@@ -1,3 +1,31 @@
 # swagger-to-api README
 
-fix
+创建 `swaggerToApiConfig.json` 文件，在项目根目录中，添加URL配置:
+
+格式如下
+```json
+{
+    "swaggerUrls": [
+        {
+            "name": "ORG",
+            "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
+            "swagger": "2.0"
+        }
+    ]
+}
+```
+
+* `swaggerUrls`: 必选字段.
+* `name`: 添加API名称，保持唯一.
+* `url`: swagger地址.
+* `swagger`: swagger版本号，可选参数为 `2.0` | `3.0`， 不填默认为`2.0`.
+
+完成配置后使用右键 `Transition Swagger` 
+快捷键 `ctrl+shift+t`  or `cmd+shift+t` 
+vscode命令行`Ctrl+Shift+P` => 输入选择 `Transition Swagger`
+任意指令完成API转换
+
+# 高级功能
+
+根目录下创建 swaggerToApiTemplates 文件夹 将对应模板文件放入其中，详细模板文件参考[swagger-typescript-api](https://github.com/acacode/swagger-typescript-api)官方文档
+创建后转换时会自动读取项目下模板文件进行转换
