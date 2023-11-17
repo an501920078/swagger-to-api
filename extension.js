@@ -35,10 +35,15 @@ function activate(context) {
 			workspaceFolder: configData?.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
 			templatesPath: templatesPath,
 			swaggerUrls: configData?.swaggerUrls ?? [],
+			baseOptions: configData?.options,
 		}
 		try {
-			await swaggerToApi(option)
-			vscode.window.showInformationMessage('swagger-to-api 转换完成');
+			if (option.workspaceFolder) {
+				await swaggerToApi(option)
+				vscode.window.showInformationMessage('swagger-to-api 转换完成');
+			} else {
+				vscode.window.showErrorMessage('获取当前工作区失败');
+			}
 		} catch (error) {
 			vscode.window.showErrorMessage(String(error));
 		}

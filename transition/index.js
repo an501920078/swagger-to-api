@@ -52,6 +52,7 @@ const swaggerToApi = (option = {}) => {
                 },
             }),
             ...objParams,
+            ...(option.baseOptions ?? {}),
             ...(item.options ?? {})
         })
         const indexPath = path.resolve(outputDir, 'index.ts')
