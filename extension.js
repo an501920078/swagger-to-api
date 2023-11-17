@@ -40,7 +40,6 @@ function activate(context) {
 			await swaggerToApi(option)
 			vscode.window.showInformationMessage('swagger-to-api 转换完成');
 		} catch (error) {
-			console.log(error)
 			vscode.window.showErrorMessage(String(error));
 		}
 	});
