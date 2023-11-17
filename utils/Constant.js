@@ -1,4 +1,4 @@
 const TransitionFolder = 'swaggerToApiTemplates'
-const JsonName = 'swaggerToApiConfig.json'
+const ConfigName = 'swaggerToApiConfig'
 
-module.exports = { TransitionFolder, JsonName }
+module.exports = { TransitionFolder, ConfigName }

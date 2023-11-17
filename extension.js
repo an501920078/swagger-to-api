@@ -32,9 +32,9 @@ function activate(context) {
 		// Display a message box to the user
 		const [configData, templatesPath] = await Promise.all([getConfig(), getTemplatesPath()])
 		const option = {
-			workspaceFolder: configData.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
+			workspaceFolder: configData?.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
 			templatesPath: templatesPath,
-			swaggerUrls: configData.swaggerUrls ?? [],
+			swaggerUrls: configData?.swaggerUrls ?? [],
 		}
 		try {
 			await swaggerToApi(option)
