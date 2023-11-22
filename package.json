@@ -1,5 +1,5 @@
 {
-  "name": "swagger-to-api",
+  "name": "swagger-to-api-files",
   "icon": "images/swagger.png",
   "displayName": "swagger-to-api",
   "description": "转换swagger到TS快捷开发工具",
