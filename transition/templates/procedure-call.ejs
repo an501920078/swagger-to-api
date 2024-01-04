@@ -77,6 +77,8 @@ const describeReturnType = () => {
     }
 }
 
+const reg = /\$\{(.{0,10})\}/g;
+
 %>
 /**
 <%~ routeDocs.description %>
@@ -87,7 +89,7 @@ const describeReturnType = () => {
 
  */
 <%~ route.routeName.usage %> = (<%~ wrapperArgs %>)<%~ config.toJS ? `: ${describeReturnType()}` : "" %> =>
-    <%~ config.singleHttpClient ? 'this.http.request' : 'this.request' %><<%~ type %>, `<%~ path %>`>({
+    <%~ config.singleHttpClient ? 'this.http.request' : 'this.request' %><<%~ type %>, `<%~ path.replace(reg, '') %>`>({
         path: `<%~ path %>`,
         method: '<%~ _.upperCase(method) %>',
         <%~ queryTmpl ? `query: ${queryTmpl},` : '' %>
