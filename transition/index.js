@@ -5,18 +5,27 @@ const path = require('path');
 const { TransitionFolder, ConfigName } = require('../utils/Constant')
 
 const swaggerToApi = (option = {}) => {
-    const toApi = async (/** @type {{ swagger: string; url: string; name: any; options:object|undefined }} */ item) => {
-        const objParams = { url: '' }
-        if (item.swagger === '3.0') {
-            objParams.url = item.url
-        } else {
-            const instance = axios.create();
-            const data = await instance.get(item.url);
-            objParams.spec = data.data
+    const toApi = async (/** @type {{ swagger: string;input?:string; url?: string; name: any; options:object|undefined }} */ item) => {
+        const objParams = {}
+        if (item.url) {
+            if (item.swagger === '3.0') {
+                objParams.url = item.url
+            } else {
+                const instance = axios.create();
+                const data = await instance.get(item.url);
+                objParams.spec = data.data
+            }
+        }
+        if (!item.url && item.input) {
+            objParams.input = path.resolve(option.workspaceFolder, item.input);
+        }
+
+        if (!item.url && !item.input) {
+            return
         }
 
         const outputDir = path.resolve(option.workspaceFolder, `./src/api/${item.name}`);
-        const baseUrl = item.url.split('/swagger/')[0]
+        const baseUrl = item.url?.split('/swagger/')[0] ?? '';
         await generateApi({
             name: item.name,
             output: outputDir,

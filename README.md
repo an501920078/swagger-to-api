@@ -18,7 +18,8 @@
     "swaggerUrls": [
         {
             "name": "ORG",
-            "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1",
+            "url": "http://10.0.0.4:8033/ZYKP_OrgApp/swagger/docs/v1", //url和input 二选一
+            "input": "./swagger.json", //同上说明，input用于本地json生成
             "swagger": "2.0",
             "options":{}  //可选 单个
         }
@@ -30,6 +31,7 @@
 * `swaggerUrls`: 必选字段.
 * `name`: 添加API名称，保持唯一.
 * `url`: swagger地址.
+* `input`: swagger json文件本地相对路径.
 * `swagger`: swagger版本号，可选参数为 `2.0` | `3.0`， 不填默认为`2.0`.
 * `options`: 会作为参数传入generateApi，覆盖默认参数. 单个item配置高于 整体优先级
 
