@@ -4,6 +4,10 @@ All info about changes
 
 # Released
 
+[1.2.3] - 2024-7-9
+
+- 修复cjs工作区缓存问题
+
 [1.2.2] - 2024-1-25
 
 - 添加input，支持本地swagger json生成
