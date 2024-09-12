@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { TransitionFolder, ConfigName } = require('../utils/Constant')
 
-const swaggerToApi = (option = {}) => {
+const swaggerToApi = async (option = {}) => {
     const toApi = async (/** @type {{ swagger: string;input?:string; url?: string; name: any; options:object|undefined }} */ item) => {
         const objParams = {}
         if (item.url) {
@@ -82,12 +82,13 @@ export default api`
             })
         })
     }
-
-    const getArr = []
-    option?.swaggerUrls?.forEach((/** @type {any} */ item) => {
-        getArr.push(toApi(item))
-    })
-    return Promise.all(getArr)
+    console.log(option)
+    if (option.swaggerUrls) {
+        for (let i = 0; i < option.swaggerUrls.length; i++) {
+            console.log(option.swaggerUrls[i])
+            await toApi(option.swaggerUrls[i]);
+        }
+    }
 }
 
 const copyTemplates = (/** @type {string} */targetPath) => {
