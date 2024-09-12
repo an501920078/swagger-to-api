@@ -82,10 +82,8 @@ export default api`
             })
         })
     }
-    console.log(option)
     if (option.swaggerUrls) {
         for (let i = 0; i < option.swaggerUrls.length; i++) {
-            console.log(option.swaggerUrls[i])
             await toApi(option.swaggerUrls[i]);
         }
     }
