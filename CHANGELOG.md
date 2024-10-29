@@ -4,6 +4,10 @@ All info about changes
 
 # Released
 
+[1.2.5] - 2024-10-29
+
+- 因vscode 1.94版本支持ESM， swagger-typescript-api 修改为插件
+
 [1.2.4] - 2024-9-12
 
 - 生成API修改为同步进行，修复批量转换失败问题
