@@ -8,13 +8,13 @@ const swaggerToApi = async (option = {}) => {
     const toApi = async (/** @type {{ swagger: string;input?:string; url?: string; name: any; options:object|undefined }} */ item) => {
         const objParams = {}
         if (item.url) {
-            if (item.swagger === '3.0') {
-                objParams.url = item.url
-            } else {
+            // if (item.swagger === '3.0') {
+            //     objParams.url = item.url
+            // } else {
                 const instance = axios.create();
                 const data = await instance.get(item.url);
                 objParams.spec = data.data
-            }
+            // }
         }
         if (!item.url && item.input) {
             objParams.input = path.resolve(option.workspaceFolder, item.input);

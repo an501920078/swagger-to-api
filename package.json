@@ -4,7 +4,7 @@
   "displayName": "swagger-to-api",
   "description": "转换swagger到TS快捷开发工具",
   "publisher": "liujieqiang",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "engines": {
     "vscode": "^1.84.0"
   },
@@ -12,9 +12,9 @@
     "Other"
   ],
   "repository": {
-		"type": "gitee",
-		"url": "https://gitee.com/an501920/swagger-to-api.git"
-	},
+    "type": "gitee",
+    "url": "https://gitee.com/an501920/swagger-to-api.git"
+  },
   "activationEvents": [],
   "main": "./extension.js",
   "contributes": {
@@ -70,6 +70,6 @@
   },
   "dependencies": {
     "axios": "^1.6.2",
-    "swagger-typescript-api": "file:swagger-typescript-api-13.0.3.tgz"
+    "swagger-typescript-api": "^13.0.22"
   }
 }
