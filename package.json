@@ -75,7 +75,7 @@
     "eslint": "^8.52.0",
     "glob": "^10.3.10",
     "mocha": "^10.2.0",
-    "swagger-typescript-api": "13.0.22",
+    "swagger-typescript-api": "13.12.6",
     "typescript": "^6.0.3",
     "vite": "^8.2.2",
     "vite-plugin-static-copy": "^4.1.1"

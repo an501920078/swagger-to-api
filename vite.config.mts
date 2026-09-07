@@ -7,6 +7,21 @@ const rootDir = typeof import.meta.dirname !== 'undefined'
   ? import.meta.dirname
   : path.dirname(fileURLToPath(import.meta.url));
 
+import fs from 'fs';
+
+function ensureBaseTemplatesPlugin() {
+  return {
+    name: 'ensure-base-templates',
+    buildStart() {
+      const src = path.resolve(rootDir, 'node_modules/swagger-typescript-api/templates');
+      const dest = path.resolve(rootDir, 'templates');
+      if (fs.existsSync(src)) {
+        fs.cpSync(src, dest, { recursive: true });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   ssr: {
     noExternal: ['axios', 'swagger-typescript-api'],
@@ -26,6 +41,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    ensureBaseTemplatesPlugin(),
     viteStaticCopy({
       environment: 'ssr',
       targets: [
