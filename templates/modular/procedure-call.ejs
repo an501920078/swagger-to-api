@@ -14,26 +14,19 @@ const isFetchTemplate = config.httpClientType === HTTP_CLIENT.FETCH;
 
 const requestConfigParam = {
     name: specificArgNameResolver.resolve(RESERVED_REQ_PARAMS_ARG_NAMES),
-    optional: !!config.defaultRequestParams,
+    optional: true,
     type: "RequestParams",
-    defaultValue: config.defaultRequestParams ?? "{}",
+    defaultValue: "{}",
 }
 
 const argToTmpl = ({ name, optional, type, defaultValue }) => `${name}${!defaultValue && optional ? '?' : ''}: ${type}${defaultValue ? ` = ${defaultValue}` : ''}`;
 
-const extractedRequestParamsName = pathParams.length
-    ? query
-        ? `{ ${_.join(pathParamsNames, ", ")}, ...${queryName} }`
-        : `{ ${_.join(pathParamsNames, ", ")} }`
-    : queryName;
-
 const rawWrapperArgs = config.extractRequestParams ?
     _.compact([
         requestParams && {
-          name: extractedRequestParamsName,
-          optional: route.request.requestParamsOptional,
+          name: pathParams.length ? `{ ${_.join(pathParamsNames, ", ")}, ...${queryName} }` : queryName,
+          optional: false,
           type: getInlineParseContent(requestParams),
-          defaultValue: route.request.requestParamsOptional ? '{}' : undefined,
         },
         ...(!requestParams ? pathParams : []),
         payload,
@@ -53,7 +46,12 @@ const wrapperArgs = _
     .join(', ')
 
 // RequestParams["type"]
-const requestContentKind = includeFile("@base/content-type-accessors", { config });
+const requestContentKind = {
+    "JSON": "ContentType.Json",
+    "URL_ENCODED": "ContentType.UrlEncoded",
+    "FORM_DATA": "ContentType.FormData",
+    "TEXT": "ContentType.Text",
+}
 // RequestParams["format"]
 const responseContentKind = {
     "JSON": '"json"',
@@ -75,12 +73,10 @@ const describeReturnType = () => {
           return `Promise<AxiosResponse<${type}>>`
         }
         default: {
-          return `Promise<HttpResponse<${type}, ${errorType}>>`
+          return `Promise<HttpResponse<${type}, ${errorType}>`
         }
     }
 }
-
-const isValidIdentifier = (name) => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name);
 
 %>
 /**
@@ -91,7 +87,7 @@ const isValidIdentifier = (name) => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name);
 <%~ routeDocs.lines %>
 
  */
-<% if (isValidIdentifier(route.routeName.usage)) { %><%~ route.routeName.usage %><% } else { %>"<%~ route.routeName.usage %>"<% } %> = (<%~ wrapperArgs %>)<%~ config.toJS ? `: ${describeReturnType()}` : "" %> =>
+<%~ route.routeName.usage %> = (<%~ wrapperArgs %>)<%~ config.toJS ? `: ${describeReturnType()}` : "" %> =>
     <%~ config.singleHttpClient ? 'this.http.request' : 'this.request' %><<%~ type %>, <%~ errorType %>>({
         path: `<%~ path %>`,
         method: '<%~ _.upperCase(method) %>',

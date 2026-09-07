@@ -1,6 +1,5 @@
 <%
 const { apiConfig, generateResponses, config } = it;
-const CT = includeFile("@base/content-type-accessors", { config });
 %>
 
 export type QueryParamsType = Record<string | number, any>;
@@ -42,34 +41,12 @@ export interface HttpResponse<D extends unknown, E extends unknown = unknown> ex
 
 type CancelToken = Symbol | string | number;
 
-<% if (config.enumStyle === "const") { %>
-export const ContentType = {
-    Json: "application/json",
-    JsonApi: "application/vnd.api+json",
-    FormData: "multipart/form-data",
-    UrlEncoded: "application/x-www-form-urlencoded",
-    Text: "text/plain",
-} as const;
-export type ContentType = (typeof ContentType)[keyof typeof ContentType];
-<% } else if (config.enumStyle === "union") { %>
-export type ContentType = "application/json" | "application/vnd.api+json" | "multipart/form-data" | "application/x-www-form-urlencoded" | "text/plain";
-<% } else if (config.enumStyle === "const-enum") { %>
-export const enum ContentType {
-    Json = "application/json",
-    JsonApi = "application/vnd.api+json",
-    FormData = "multipart/form-data",
-    UrlEncoded = "application/x-www-form-urlencoded",
-    Text = "text/plain",
-}
-<% } else { %>
 export enum ContentType {
     Json = "application/json",
-    JsonApi = "application/vnd.api+json",
     FormData = "multipart/form-data",
     UrlEncoded = "application/x-www-form-urlencoded",
     Text = "text/plain",
 }
-<% } %>
 
 export class HttpClient<SecurityDataType = unknown> {
     public baseUrl: string = "<%~ apiConfig.baseUrl %>";
@@ -125,15 +102,10 @@ export class HttpClient<SecurityDataType = unknown> {
     }
 
     private contentFormatters: Record<ContentType, (input: any) => any> = {
-        [<%~ CT.Json %>]: (input:any) => input !== null && (typeof input === "object" || typeof input === "string") ? JSON.stringify(input) : input,
-        [<%~ CT.JsonApi %>]: (input:any) => input !== null && (typeof input === "object" || typeof input === "string") ? JSON.stringify(input) : input,
-        [<%~ CT.Text %>]: (input:any) => input !== null && typeof input !== "string" ? JSON.stringify(input) : input,
-        [<%~ CT.FormData %>]: (input: any) => {
-            if (input instanceof FormData) {
-                return input;
-            }
-
-            return Object.keys(input || {}).reduce((formData, key) => {
+        [ContentType.Json]: (input:any) => input !== null && (typeof input === "object" || typeof input === "string") ? JSON.stringify(input) : input,
+        [ContentType.Text]: (input:any) => input !== null && typeof input !== "string" ? JSON.stringify(input) : input,
+        [ContentType.FormData]: (input: any) =>
+            Object.keys(input || {}).reduce((formData, key) => {
                 const property = input[key];
                 formData.append(
                     key,
@@ -144,9 +116,8 @@ export class HttpClient<SecurityDataType = unknown> {
                     `${property}`
                 );
                 return formData;
-            }, new FormData());
-        },
-        [<%~ CT.UrlEncoded %>]: (input: any) => this.toQueryString(input),
+            }, new FormData()),
+        [ContentType.UrlEncoded]: (input: any) => this.toQueryString(input),
     }
 
     protected mergeRequestParams(params1: RequestParams, params2?: RequestParams): RequestParams {
@@ -203,7 +174,7 @@ export class HttpClient<SecurityDataType = unknown> {
         const secureParams = ((typeof secure === 'boolean' ? secure : this.baseApiParams.secure) && this.securityWorker && await this.securityWorker(this.securityData)) || {};
         const requestParams = this.mergeRequestParams(params, secureParams);
         const queryString = query && this.toQueryString(query);
-        const payloadFormatter = this.contentFormatters[type || <%~ CT.Json %>];
+        const payloadFormatter = this.contentFormatters[type || ContentType.Json];
         const responseFormat = format || requestParams.format;
 
         return this.customFetch(
@@ -212,18 +183,17 @@ export class HttpClient<SecurityDataType = unknown> {
             ...requestParams,
             headers: {
             ...(requestParams.headers || {}),
-            ...(type && type !== <%~ CT.FormData %> ? { "Content-Type": type } : {}),
+            ...(type && type !== ContentType.FormData ? { "Content-Type": type } : {}),
             },
             signal: (cancelToken ? this.createAbortSignal(cancelToken) : requestParams.signal) || null,
             body: typeof body === "undefined" || body === null ? null : payloadFormatter(body),
         }
         ).then(async (response) => {
-            const r = response as HttpResponse<T, E>;
+            const r = response.clone() as HttpResponse<T, E>;
             r.data = (null as unknown) as T;
             r.error = (null as unknown) as E;
 
-            const responseToParse = responseFormat ? response.clone() : response;
-            const data = !responseFormat ? r : await responseToParse[responseFormat]()
+            const data = !responseFormat ? r : await response[responseFormat]()
                 .then((data) => {
                     if (r.ok) {
                         r.data = data;

@@ -17,13 +17,19 @@ export function activate(context: vscode.ExtensionContext) {
 		};
 		try {
 			if (option.workspaceFolder) {
-				await swaggerToApi(option);
+				await vscode.window.withProgress({
+					location: vscode.ProgressLocation.Notification,
+					title: 'swagger-to-api: 正在转换 API...',
+					cancellable: false,
+				}, async () => {
+					await swaggerToApi(option);
+				});
 				vscode.window.showInformationMessage('swagger-to-api 转换完成');
 			} else {
 				vscode.window.showErrorMessage('获取当前工作区失败');
 			}
 		} catch (error: any) {
-			vscode.window.showErrorMessage(String(error));
+			vscode.window.showErrorMessage(String(error?.message || error));
 		}
 	});
 
