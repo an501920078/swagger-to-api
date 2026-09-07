@@ -1,8 +1,9 @@
-const vscode = require('vscode');
-const { ConfigName } = require('./Constant');
+import * as vscode from 'vscode';
+import { ConfigName } from './Constant';
+import { SwaggerToApiConfig } from '../types';
 
-const getConfig = async () => {
-    let configData;
+export const getConfig = async (): Promise<SwaggerToApiConfig | undefined> => {
+    let configData: SwaggerToApiConfig | undefined;
 
     // 1. 优先处理 .cjs 文件
     const cjsFiles = await vscode.workspace.findFiles(`${ConfigName}.cjs`, '**/node_modules/**', 1);
@@ -46,4 +47,4 @@ const getConfig = async () => {
     return configData;
 };
 
-module.exports = getConfig;
+export default getConfig;

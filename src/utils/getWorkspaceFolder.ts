@@ -1,8 +1,9 @@
-const vscode = require('vscode');
+import * as vscode from 'vscode';
+import { WorkspaceFolderResult } from '../types';
 
-const getWorkspaceFolder = () => {
+export const getWorkspaceFolder = (): WorkspaceFolderResult => {
     let workspaceFolderFsPath = '';
-    let workspaceFolderUri;
+    let workspaceFolderUri: vscode.Uri | undefined;
     const editor = vscode.window.activeTextEditor;
 
     if (editor) {
@@ -24,4 +25,4 @@ const getWorkspaceFolder = () => {
     return { workspaceFolderFsPath, workspaceFolderUri };
 };
 
-module.exports = getWorkspaceFolder;
+export default getWorkspaceFolder;

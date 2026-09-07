@@ -1,12 +1,31 @@
-const { generateApi } = require('swagger-typescript-api');
-const axios = require('axios');
-const fs = require('fs');
-const path = require('path');
-const { TransitionFolder, ConfigName } = require('../utils/Constant');
+import { generateApi } from 'swagger-typescript-api';
+import axios from 'axios';
+import * as fs from 'fs';
+import * as path from 'path';
+import { TransitionFolder, ConfigName } from '../utils/Constant';
+import { SwaggerToApiOption, SwaggerUrlItem } from '../types';
 
-const swaggerToApi = async (option = {}) => {
-    const toApi = async (/** @type {{ swagger?: string; input?: string; url?: string; name: string; options?: object }} */ item) => {
-        const objParams = {};
+const resolveBuiltinTemplatesPath = (): string => {
+    let p = path.resolve(__dirname, './templates');
+    if (fs.existsSync(p)) return p;
+    p = path.resolve(__dirname, '../src/transition/templates');
+    if (fs.existsSync(p)) return p;
+    return path.resolve(__dirname, '../transition/templates');
+};
+
+const resolveBuiltinConfigPath = (): string => {
+    let p = path.resolve(__dirname, `./config/${ConfigName}.cjs`);
+    if (fs.existsSync(p)) return p;
+    p = path.resolve(__dirname, `./${ConfigName}.cjs`);
+    if (fs.existsSync(p)) return p;
+    p = path.resolve(__dirname, `../src/utils/${ConfigName}.cjs`);
+    if (fs.existsSync(p)) return p;
+    return path.resolve(__dirname, `../utils/${ConfigName}.cjs`);
+};
+
+export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> => {
+    const toApi = async (item: SwaggerUrlItem) => {
+        const objParams: Record<string, any> = {};
         if (item.url) {
             const instance = axios.create({ timeout: 30000 });
             const response = await instance.get(item.url);
@@ -27,11 +46,12 @@ const swaggerToApi = async (option = {}) => {
             output: outputDir,
             modular: true,
             templates: option.templatesPath,
-            httpClientType: "axios", // or "fetch"
+            httpClientType: "axios",
             generateRouteTypes: true,
             hooks: {
-                onPrepareConfig: (currentConfiguration) => {
+                onPrepareConfig: (currentConfiguration: any) => {
                     currentConfiguration.apiConfig.baseUrl = baseUrl;
+                    return currentConfiguration;
                 }
             },
             codeGenConstructs: () => ({
@@ -59,7 +79,7 @@ const swaggerToApi = async (option = {}) => {
             ...objParams,
             ...(option.baseOptions ?? {}),
             ...(item.options ?? {})
-        });
+        } as any);
 
         const indexPath = path.resolve(outputDir, 'index.ts');
         if (!fs.existsSync(indexPath)) {
@@ -78,26 +98,26 @@ const swaggerToApi = async (option = {}) => {
             const item = option.swaggerUrls[i];
             try {
                 await toApi(item);
-            } catch (error) {
+            } catch (error: any) {
                 const apiIdentifier = item.name || item.url || item.input || `项 #${i + 1}`;
-                throw new Error(`[${apiIdentifier}] 转换失败: ${error.message || error}`);
+                throw new Error(`[${apiIdentifier}] 转换失败: ${error?.message || error}`);
             }
         }
     }
 };
 
-const copyTemplates = (/** @type {string} */targetPath) => {
-    const templatesPath = path.resolve(__dirname, './templates');
+export const copyTemplates = (targetPath: string): void => {
+    const templatesPath = resolveBuiltinTemplatesPath();
     const targetFullPath = path.resolve(targetPath, `./${TransitionFolder}`);
     fs.mkdirSync(targetFullPath, { recursive: true });
     fs.cpSync(templatesPath, targetFullPath, { recursive: true });
 };
 
-const copyConfigFile = (/** @type {string} */targetPath) => {
-    const configPath = path.resolve(__dirname, `../utils/${ConfigName}.cjs`);
+export const copyConfigFile = (targetPath: string): void => {
+    const configPath = resolveBuiltinConfigPath();
     fs.mkdirSync(targetPath, { recursive: true });
     const targetFullPath = path.resolve(targetPath, `./${ConfigName}.cjs`);
     fs.copyFileSync(configPath, targetFullPath);
 };
 
-module.exports = { swaggerToApi, copyTemplates, copyConfigFile };
+export default { swaggerToApi, copyTemplates, copyConfigFile };

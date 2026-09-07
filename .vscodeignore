@@ -1,10 +1,17 @@
 .vscode/**
 .vscode-test/**
+src/**
 test/**
+test_e2e_tmp/**
 .gitignore
 .yarnrc
+.npmrc
+pnpm-lock.yaml
+pnpm-workspace.yaml
 vsc-extension-quickstart.md
 **/jsconfig.json
+**/tsconfig.json
+vite.config.mts
 **/*.map
 **/.eslintrc.json
 *.vsix
