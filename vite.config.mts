@@ -1,17 +1,11 @@
 import { defineConfig } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 const rootDir = typeof import.meta.dirname !== 'undefined'
   ? import.meta.dirname
   : path.dirname(fileURLToPath(import.meta.url));
-
-const require = createRequire(import.meta.url);
-const staPath = require.resolve('swagger-typescript-api');
-const biomePath = require.resolve('@biomejs/wasm-nodejs', { paths: [path.dirname(staPath)] });
-const wasmPath = path.resolve(path.dirname(biomePath), 'biome_wasm_bg.wasm');
 
 export default defineConfig({
   ssr: {
@@ -33,7 +27,7 @@ export default defineConfig({
   },
   plugins: [
     viteStaticCopy({
-    environment: 'ssr',
+      environment: 'ssr',
       targets: [
         {
           src: 'src/transition/templates/*',
@@ -43,11 +37,6 @@ export default defineConfig({
         {
           src: 'src/utils/swaggerToApiConfig.cjs',
           dest: 'config',
-          rename: { stripBase: true },
-        },
-        {
-          src: wasmPath.replace(/\\/g, '/'),
-          dest: '.',
           rename: { stripBase: true },
         },
       ],

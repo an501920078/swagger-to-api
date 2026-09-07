@@ -18,7 +18,7 @@
 		"no-undef": "off",
 		"no-unreachable": "warn",
 		"no-unused-vars": "off",
-		"@typescript-eslint/no-unused-vars": "warn",
+		"@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
 		"constructor-super": "warn",
 		"valid-typeof": "warn"
 	}

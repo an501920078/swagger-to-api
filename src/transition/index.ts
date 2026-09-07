@@ -3,33 +3,14 @@ import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TransitionFolder, ConfigName } from '../utils/Constant';
-import { SwaggerToApiOption, SwaggerUrlItem } from '../types';
 
-const resolveBuiltinTemplatesPath = (): string => {
-    let p = path.resolve(__dirname, './templates');
-    if (fs.existsSync(p)) return p;
-    p = path.resolve(__dirname, '../src/transition/templates');
-    if (fs.existsSync(p)) return p;
-    return path.resolve(__dirname, '../transition/templates');
-};
-
-const resolveBuiltinConfigPath = (): string => {
-    let p = path.resolve(__dirname, `./config/${ConfigName}.cjs`);
-    if (fs.existsSync(p)) return p;
-    p = path.resolve(__dirname, `./${ConfigName}.cjs`);
-    if (fs.existsSync(p)) return p;
-    p = path.resolve(__dirname, `../src/utils/${ConfigName}.cjs`);
-    if (fs.existsSync(p)) return p;
-    return path.resolve(__dirname, `../utils/${ConfigName}.cjs`);
-};
-
-export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> => {
-    const toApi = async (item: SwaggerUrlItem) => {
-        const objParams: Record<string, any> = {};
+export const swaggerToApi = async (option: any = {}): Promise<void> => {
+    const toApi = async (item: any) => {
+        const objParams: any = {};
         if (item.url) {
-            const instance = axios.create({ timeout: 30000 });
-            const response = await instance.get(item.url);
-            objParams.spec = response.data;
+            const instance = axios.create();
+            const data = await instance.get(item.url);
+            objParams.spec = data.data;
         }
         if (!item.url && item.input) {
             objParams.input = path.resolve(option.workspaceFolder, item.input);
@@ -54,7 +35,7 @@ export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> =>
                     return currentConfiguration;
                 }
             },
-            codeGenConstructs: () => ({
+            codeGenConstructs: (_struct: any) => ({
                 Keyword: {
                     Number: "number",
                     String: "string",
@@ -82,40 +63,51 @@ export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> =>
         } as any);
 
         const indexPath = path.resolve(outputDir, 'index.ts');
-        if (!fs.existsSync(indexPath)) {
+        fs.access(indexPath, (err) => {
+            if (!err) {
+                console.error('myfile already exists');
+                return;
+            }
             const content =
-                `import { Api } from "./Api";\n` +
-                `//import AddInterceptor from "../AxiosInterceptor"\n` +
-                `const api = new Api({baseURL:"${baseUrl}"})\n` +
-                `//AddInterceptor(api.instance)\n` +
-                `export default api\n`;
-            await fs.promises.writeFile(indexPath, content, 'utf8');
-        }
+                `import { Api } from "./Api";
+//import AddInterceptor from "../AxiosInterceptor"
+const api = new Api({baseURL:"${baseUrl}"})
+//AddInterceptor(api.instance)
+export default api`;
+            fs.appendFile(indexPath, content, (err) => {
+                if (err) throw err;
+                console.log('The file has been saved!');
+            });
+        });
     };
 
-    if (Array.isArray(option.swaggerUrls)) {
+    if (option.swaggerUrls) {
         for (let i = 0; i < option.swaggerUrls.length; i++) {
-            const item = option.swaggerUrls[i];
-            try {
-                await toApi(item);
-            } catch (error: any) {
-                const apiIdentifier = item.name || item.url || item.input || `项 #${i + 1}`;
-                throw new Error(`[${apiIdentifier}] 转换失败: ${error?.message || error}`);
-            }
+            await toApi(option.swaggerUrls[i]);
         }
     }
 };
 
 export const copyTemplates = (targetPath: string): void => {
-    const templatesPath = resolveBuiltinTemplatesPath();
+    let templatesPath = path.resolve(__dirname, './templates');
+    if (!fs.existsSync(templatesPath)) {
+        templatesPath = path.resolve(__dirname, '../src/transition/templates');
+    }
+    if (!fs.existsSync(templatesPath)) {
+        templatesPath = path.resolve(__dirname, '../transition/templates');
+    }
     const targetFullPath = path.resolve(targetPath, `./${TransitionFolder}`);
-    fs.mkdirSync(targetFullPath, { recursive: true });
     fs.cpSync(templatesPath, targetFullPath, { recursive: true });
 };
 
 export const copyConfigFile = (targetPath: string): void => {
-    const configPath = resolveBuiltinConfigPath();
-    fs.mkdirSync(targetPath, { recursive: true });
+    let configPath = path.resolve(__dirname, `./config/${ConfigName}.cjs`);
+    if (!fs.existsSync(configPath)) {
+        configPath = path.resolve(__dirname, `../src/utils/${ConfigName}.cjs`);
+    }
+    if (!fs.existsSync(configPath)) {
+        configPath = path.resolve(__dirname, `../utils/${ConfigName}.cjs`);
+    }
     const targetFullPath = path.resolve(targetPath, `./${ConfigName}.cjs`);
     fs.copyFileSync(configPath, targetFullPath);
 };
