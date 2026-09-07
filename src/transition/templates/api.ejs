@@ -13,11 +13,11 @@ import { HttpClient, type RequestParams, ContentType, HttpResponse } from "./<%~
 import type { <%~ dataContracts.join(", ") %> } from "./<%~ config.fileNames.dataContracts %>"
 <% } %>
 
-export class <%= apiClassName %><ResTypeOption = unknown><% if (!config.singleHttpClient) { %> extends HttpClient<ResTypeOption> <% } %> {
+export class <%= apiClassName %><SecurityDataType = unknown><% if (!config.singleHttpClient) { %> extends HttpClient<SecurityDataType> <% } %> {
 <% if(config.singleHttpClient) { %>
-  http: HttpClient<ResTypeOption>;
+  http: HttpClient<SecurityDataType>;
 
-  constructor (http: HttpClient<ResTypeOption>) {
+  constructor (http: HttpClient<SecurityDataType>) {
     this.http = http;
   }
 <% } %>

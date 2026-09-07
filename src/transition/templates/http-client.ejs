@@ -31,22 +31,7 @@ export enum ContentType {
   UrlEncoded = "application/x-www-form-urlencoded",
   Text = "text/plain",
 }
-
-export interface ResOption {
-  type: Record<string, any>
-  dataKey: string
-  excludes?: string
-}
-
-type ExcludesPath<E, K> = E extends string ? K extends string ? K extends E ? true : false : false : false;
-
-type HttpReturnType<V, T, K> = T extends ResOption
-  ? ExcludesPath<T['excludes'], K> extends false
-  ? Omit<T['type'], T['dataKey']> & { [P in T['dataKey']]: V }
-  : V
-  : V;
-
-export class HttpClient<ResTypeOption = unknown> {
+export class HttpClient<SecurityDataType = unknown> {
     public instance: AxiosInstance
     private format?: ResponseType
 
@@ -95,7 +80,7 @@ export class HttpClient<ResTypeOption = unknown> {
       }, new FormData());
     }
 
-    public request = async <T = any, P  = unknown>({
+    public request = async <T = any>({
       path,
       type,
       query,
@@ -105,7 +90,7 @@ export class HttpClient<ResTypeOption = unknown> {
 <% if (config.unwrapResponseData) { %>
     }: FullRequestParams): Promise<T> => {
 <% } else { %>
-    }: FullRequestParams): Promise<NonNullable<HttpReturnType<T, ResTypeOption, P>>>=> {
+    }: FullRequestParams): Promise<AxiosResponse<T>> => {
 <% } %>
         const responseFormat = (format || this.format) || undefined;
 
