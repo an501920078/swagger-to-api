@@ -1,17 +1,27 @@
 const vscode = require('vscode');
+
 const getWorkspaceFolder = () => {
-    let workspaceFolderFsPath = ''
-    let workspaceFolderUri
+    let workspaceFolderFsPath = '';
+    let workspaceFolderUri;
     const editor = vscode.window.activeTextEditor;
+
     if (editor) {
         const currentDocumentUri = editor.document.uri;
-        const selectedWorkspaceFolder = vscode.workspace.getWorkspaceFolder(currentDocumentUri)
+        const selectedWorkspaceFolder = vscode.workspace.getWorkspaceFolder(currentDocumentUri);
         if (selectedWorkspaceFolder) {
-            workspaceFolderUri = selectedWorkspaceFolder.uri
-            workspaceFolderFsPath = workspaceFolderUri.fsPath
+            workspaceFolderUri = selectedWorkspaceFolder.uri;
+            workspaceFolderFsPath = workspaceFolderUri.fsPath;
         }
     }
-    return { workspaceFolderFsPath, workspaceFolderUri }
-}
+
+    // 容错：如果当前未打开任何活跃文档，或文档不在工作区中，回退到打开的首个工作区
+    if (!workspaceFolderFsPath && vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0) {
+        const defaultWorkspace = vscode.workspace.workspaceFolders[0];
+        workspaceFolderUri = defaultWorkspace.uri;
+        workspaceFolderFsPath = defaultWorkspace.uri.fsPath;
+    }
+
+    return { workspaceFolderFsPath, workspaceFolderUri };
+};
 
 module.exports = getWorkspaceFolder;

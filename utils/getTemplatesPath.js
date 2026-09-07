@@ -1,15 +1,20 @@
 const vscode = require('vscode');
-const { TransitionFolder } = require('./Constant')
+const { TransitionFolder } = require('./Constant');
 const path = require('path');
+
 const getTemplatesPath = async () => {
-    let templatesPath = path.resolve(__dirname, '../transition/templates')
-    const files = await vscode.workspace.findFiles(`${TransitionFolder}/**`)
+    let templatesPath = path.resolve(__dirname, '../transition/templates');
+    const files = await vscode.workspace.findFiles(`${TransitionFolder}/**`, '**/node_modules/**', 1);
     if (files.length > 0) {
-        templatesPath = files[0].fsPath
-        const pathArr = templatesPath.split('\\')
-        templatesPath = pathArr.splice(0, pathArr.length - 1).join('\\');
+        const filePath = files[0].fsPath;
+        const index = filePath.lastIndexOf(TransitionFolder);
+        if (index !== -1) {
+            templatesPath = filePath.slice(0, index + TransitionFolder.length);
+        } else {
+            templatesPath = path.dirname(filePath);
+        }
     }
-    return templatesPath
-}
+    return templatesPath;
+};
 
 module.exports = getTemplatesPath;

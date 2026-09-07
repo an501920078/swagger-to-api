@@ -1,38 +1,49 @@
 const vscode = require('vscode');
-const fs = require('fs');
-const { ConfigName } = require('./Constant')
+const { ConfigName } = require('./Constant');
+
 const getConfig = async () => {
-    let configData
-    //处理cjs
-    const cjsFiles = await vscode.workspace.findFiles(`${ConfigName}.cjs`, '**​/node_modules/**', 1)
+    let configData;
+
+    // 1. 优先处理 .cjs 文件
+    const cjsFiles = await vscode.workspace.findFiles(`${ConfigName}.cjs`, '**/node_modules/**', 1);
     if (cjsFiles.length > 0) {
-        const data = await vscode.workspace.fs.readFile(cjsFiles[0])
-        eval(data.toString())
-        configData = module.exports
-    }
-    if (!configData) {
-        // 处理js文件
-        const [jsFiles] = await Promise.all([
-            vscode.workspace.findFiles(`${ConfigName}.js`, '**​/node_modules/**', 1),
-        ])
-        const allJsFiles = [...jsFiles]
-        if (allJsFiles.length > 0) {
-            configData = require(allJsFiles[0].fsPath)
+        const filePath = cjsFiles[0].fsPath;
+        try {
+            delete require.cache[require.resolve(filePath)];
+            configData = require(filePath);
+        } catch (error) {
+            console.error(`加载 ${ConfigName}.cjs 失败:`, error);
         }
     }
 
+    // 2. 处理 .js 文件
     if (!configData) {
-        //处理JSON
-        const jsonFiles = await vscode.workspace.findFiles(`${ConfigName}.cjs`, '**​/node_modules/**', 1)
-        if (jsonFiles.length > 0) {
-            const data = await vscode.workspace.fs.readFile(jsonFiles[0])
-            console.log(data.toString())
-            eval(data.toString())
-            console.log(module.exports)
-            configData = JSON.parse(data.toString())
+        const jsFiles = await vscode.workspace.findFiles(`${ConfigName}.js`, '**/node_modules/**', 1);
+        if (jsFiles.length > 0) {
+            const filePath = jsFiles[0].fsPath;
+            try {
+                delete require.cache[require.resolve(filePath)];
+                configData = require(filePath);
+            } catch (error) {
+                console.error(`加载 ${ConfigName}.js 失败:`, error);
+            }
         }
     }
-    return configData
-}
+
+    // 3. 处理 .json 文件
+    if (!configData) {
+        const jsonFiles = await vscode.workspace.findFiles(`${ConfigName}.json`, '**/node_modules/**', 1);
+        if (jsonFiles.length > 0) {
+            try {
+                const data = await vscode.workspace.fs.readFile(jsonFiles[0]);
+                configData = JSON.parse(data.toString());
+            } catch (error) {
+                console.error(`解析 ${ConfigName}.json 失败:`, error);
+            }
+        }
+    }
+
+    return configData;
+};
 
 module.exports = getConfig;
