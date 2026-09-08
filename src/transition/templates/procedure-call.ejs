@@ -69,7 +69,7 @@ const describeReturnType = () => {
 
     switch(config.httpClientType) {
         case HTTP_CLIENT.AXIOS: {
-          return `Promise<AxiosResponse<${type}>>`
+          return `Promise<${type}>`
         }
         default: {
           return `Promise<HttpResponse<${type}, ${errorType}>`

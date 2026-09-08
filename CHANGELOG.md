@@ -4,6 +4,10 @@ All info about changes
 
 # Released
 
+[2.0.2] - 2026-09-08
+
+- 修复接口方法返回类型问题：调整 `http-client.ejs` 模板中 `request` 方法返回类型为 `Promise<T>`，保持与修改前一致直接返回泛型类型，避免被包装为 `Promise<AxiosResponse<T>>`
+
 [2.0.1] - 2026-09-08
 
 - 修复离线 VSIX 安装后插件无法激活问题：调整 Vite 构建配置为全量内嵌打包依赖（`ssr.noExternal: true`），解决 `swagger-typescript-api` 间接依赖的 `typescript` 缺失导致的激活崩溃（`Cannot find module 'typescript'`）

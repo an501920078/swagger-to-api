@@ -87,11 +87,7 @@ export class HttpClient<SecurityDataType = unknown> {
       format,
       body,
       ...params
-<% if (config.unwrapResponseData) { %>
     }: FullRequestParams): Promise<T> => {
-<% } else { %>
-    }: FullRequestParams): Promise<AxiosResponse<T>> => {
-<% } %>
         const responseFormat = (format || this.format) || undefined;
 
         if (type === ContentType.FormData && body && body !== null && typeof body === "object") {
