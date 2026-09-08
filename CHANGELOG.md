@@ -4,6 +4,14 @@ All info about changes
 
 # Released
 
+[2.0.1] - 2026-09-08
+
+- 修复离线 VSIX 安装后插件无法激活问题：调整 Vite 构建配置为全量内嵌打包依赖（`ssr.noExternal: true`），解决 `swagger-typescript-api` 间接依赖的 `typescript` 缺失导致的激活崩溃（`Cannot find module 'typescript'`）
+- 优化右键菜单与快捷键触发匹配：更新 `when` 上下文条件，支持 `.cjs`、`.mjs` 等配置文件的右键菜单触发
+- 扩展触发入口：新增文件资源管理器（`explorer/context`）侧边栏右键触发支持
+- 优化配置文件查找机制：支持在工作区任意层级递归搜索 `swaggerToApiConfig` 配置文件
+- 完善异常处理与交互提示：增加命令全局异常捕获，对未找到配置文件或 `swaggerUrls` 为空时提供明确的消息提示
+
 [2.0.0] - 2026-09-07
 
 - 项目架构重构升级为 TypeScript + Vite，支持打包压缩为单文件 CommonJS 产物，提升加载速度与分发规范
