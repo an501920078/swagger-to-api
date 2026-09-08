@@ -15,7 +15,11 @@
     "type": "gitee",
     "url": "https://gitee.com/an501920/swagger-to-api.git"
   },
-  "activationEvents": [],
+  "activationEvents": [
+    "onCommand:swagger-to-api.transition",
+    "onCommand:swagger-to-api.addtemplates",
+    "onCommand:swagger-to-api.addconfig"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
@@ -40,7 +44,7 @@
         "command": "swagger-to-api.transition",
         "key": "ctrl+shift+t",
         "mac": "cmd+shift+t",
-        "when": "resourceExtname =~ /.[jt]sx?/"
+        "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
       }
     ],
     "menus": {
@@ -48,7 +52,14 @@
         {
           "command": "swagger-to-api.transition",
           "group": "1_swagger-to-api",
-          "when": "resourceExtname =~ /.[jt]sx?/"
+          "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "swagger-to-api.transition",
+          "group": "1_swagger-to-api",
+          "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
         }
       ]
     }

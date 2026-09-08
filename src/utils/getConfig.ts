@@ -6,7 +6,7 @@ export const getConfig = async (): Promise<SwaggerToApiConfig | undefined> => {
     let configData: SwaggerToApiConfig | undefined;
 
     // 1. 优先处理 .cjs 文件
-    const cjsFiles = await vscode.workspace.findFiles(`${ConfigName}.cjs`, '**/node_modules/**', 1);
+    const cjsFiles = await vscode.workspace.findFiles(`**/${ConfigName}.cjs`, '**/node_modules/**', 1);
     if (cjsFiles.length > 0) {
         const filePath = cjsFiles[0].fsPath;
         try {
@@ -19,7 +19,7 @@ export const getConfig = async (): Promise<SwaggerToApiConfig | undefined> => {
 
     // 2. 处理 .js 文件
     if (!configData) {
-        const jsFiles = await vscode.workspace.findFiles(`${ConfigName}.js`, '**/node_modules/**', 1);
+        const jsFiles = await vscode.workspace.findFiles(`**/${ConfigName}.js`, '**/node_modules/**', 1);
         if (jsFiles.length > 0) {
             const filePath = jsFiles[0].fsPath;
             try {
@@ -33,7 +33,7 @@ export const getConfig = async (): Promise<SwaggerToApiConfig | undefined> => {
 
     // 3. 处理 .json 文件
     if (!configData) {
-        const jsonFiles = await vscode.workspace.findFiles(`${ConfigName}.json`, '**/node_modules/**', 1);
+        const jsonFiles = await vscode.workspace.findFiles(`**/${ConfigName}.json`, '**/node_modules/**', 1);
         if (jsonFiles.length > 0) {
             try {
                 const data = await vscode.workspace.fs.readFile(jsonFiles[0]);

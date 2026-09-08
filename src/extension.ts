@@ -8,14 +8,22 @@ export function activate(context: vscode.ExtensionContext) {
 	console.log('Congratulations, your extension "swagger-to-api" is now active!');
 
 	const transitionCommand = vscode.commands.registerCommand('swagger-to-api.transition', async () => {
-		const [configData, templatesPath] = await Promise.all([getConfig(), getTemplatesPath()]);
-		const option = {
-			workspaceFolder: configData?.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
-			templatesPath: templatesPath,
-			swaggerUrls: configData?.swaggerUrls ?? [],
-			baseOptions: configData?.options,
-		};
 		try {
+			const [configData, templatesPath] = await Promise.all([getConfig(), getTemplatesPath()]);
+			if (!configData) {
+				vscode.window.showErrorMessage('未找到 swaggerToApiConfig 配置文件 (.cjs / .js / .json)');
+				return;
+			}
+			if (!configData.swaggerUrls || configData.swaggerUrls.length === 0) {
+				vscode.window.showWarningMessage('swaggerToApiConfig 配置文件中的 swaggerUrls 为空');
+				return;
+			}
+			const option = {
+				workspaceFolder: configData?.workspaceFolder ?? getWorkspaceFolder()?.workspaceFolderFsPath,
+				templatesPath: templatesPath,
+				swaggerUrls: configData?.swaggerUrls ?? [],
+				baseOptions: configData?.options,
+			};
 			if (option.workspaceFolder) {
 				await vscode.window.withProgress({
 					location: vscode.ProgressLocation.Notification,

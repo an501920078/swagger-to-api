@@ -24,7 +24,7 @@ function ensureBaseTemplatesPlugin() {
 
 export default defineConfig({
   ssr: {
-    noExternal: ['axios', 'swagger-typescript-api'],
+    noExternal: true,
   },
   build: {
     ssr: path.resolve(rootDir, 'src/extension.ts'),
