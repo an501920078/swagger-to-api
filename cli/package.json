@@ -8,6 +8,10 @@
     "url": "https://github.com/an501920078/swagger-to-api.git",
     "directory": "cli"
   },
+  "homepage": "https://github.com/an501920078/swagger-to-api/blob/main/cli/README.md",
+  "bugs": {
+    "url": "https://github.com/an501920078/swagger-to-api/issues"
+  },
   "bin": {
     "swagger-to-api": "./dist/cli.js"
   },
