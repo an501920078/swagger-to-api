@@ -4,6 +4,10 @@ All info about changes
 
 # Released
 
+[2.0.3] - 2026-12-09
+
+- 修复使用 Axios 1.22.0 的业务项目中，生成的 `http-client.ts` 无法通过类型检查的问题。保留 `Promise<T>` 返回类型和原有响应处理行为，并验证了 Axios 1.6.2 的兼容性。
+
 [2.0.2] - 2026-09-08
 
 - 修复接口方法返回类型问题：调整 `http-client.ejs` 模板中 `request` 方法返回类型为 `Promise<T>`，保持与修改前一致直接返回泛型类型，避免被包装为 `Promise<AxiosResponse<T>>`

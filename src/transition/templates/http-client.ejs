@@ -2,7 +2,7 @@
 const { apiConfig, generateResponses, config } = it;
 %>
 import axios from "axios";
-import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, ResponseType, HeadersDefaults } from "axios";
+import type { AxiosInstance, AxiosRequestConfig, ResponseType, HeadersDefaults } from "axios";
 
 export type QueryParamsType = Record<string | number, any>;
 
@@ -98,7 +98,7 @@ export class HttpClient<SecurityDataType = unknown> {
           body = JSON.stringify(body);
         }
 
-        return this.instance.request({
+        const requestConfig: AxiosRequestConfig<unknown> = {
             ...params,
             headers: {
                 ...(params.headers || {}),
@@ -108,10 +108,14 @@ export class HttpClient<SecurityDataType = unknown> {
             responseType: responseFormat,
             data: body,
             url: path,
+        };
+
 <% if (config.unwrapResponseData) { %>
-        }).then(response => response.data);
+        return this.instance.request<T>(requestConfig).then(response => response.data);
 <% } else { %>
-        });
+        // Response interceptors may already unwrap the response. Axios conditionally
+        // resolves the custom result type, so keep the generated client's Promise<T> contract here.
+        return this.instance.request<T, T>(requestConfig) as Promise<T>;
 <% } %>
     };
 }
