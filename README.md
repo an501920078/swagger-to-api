@@ -2,16 +2,18 @@
 
 保留 VS Code 的手动转换方式，也可以使用独立 CLI 在终端、AI 开发流程或 CI 中生成 API。两个入口共用转换逻辑和默认模板。
 
-## 终端、AI 和 CI 接入
+## 独立 CLI：swagger-to-api-files-cli
 
-详细步骤、配置示例、排错清单及可直接交给 AI 的操作指令，见 [CLI 操作手册](./cli/README.md)。
+如果想在终端、CI 或 AI 开发流程中自动生成 API，可在业务项目中单独安装 [`swagger-to-api-files-cli`](https://www.npmjs.com/package/swagger-to-api-files-cli)。它不包含在 VSIX 内，也不需要安装 VS Code。现有的 VS Code 右键转换方式可以继续使用。
 
-CLI 不需要安装 VS Code。在业务项目中从 npm 安装：
+先在业务项目中准备 `swaggerToApiConfig`，然后执行：
 
 ```sh
 pnpm add -D swagger-to-api-files-cli --registry https://registry.npmjs.org
 pnpm exec swagger-to-api
 ```
+
+详细配置、示例和排错步骤见 [CLI 操作手册](https://github.com/an501920078/swagger-to-api/blob/main/cli/README.md)。
 
 生成的客户端默认使用 Axios。如果前端项目还未声明运行依赖，请执行 `pnpm add axios`。
 

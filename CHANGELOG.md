@@ -4,6 +4,13 @@ All info about changes
 
 # Released
 
+[2.1.0] - 2026-12-09
+
+- 新增独立的 [`swagger-to-api-files-cli`](https://www.npmjs.com/package/swagger-to-api-files-cli)。无需安装 VS Code，即可在终端、CI 或 AI 开发流程中将 Swagger/OpenAPI 转换为 TypeScript API 客户端。CLI 与扩展共用转换逻辑和默认模板，单独安装，不随 VSIX 分发。
+- VS Code 保留原有转换命令、右键菜单和快捷键。生成常规 Axios `Api.ts` 时，`index.ts` 随实际输出目录生成；正常重跑不覆盖已有入口。按路由拆分时，可直接导入生成的模块。
+- 更新客户端默认请求地址：含 `/swagger/` 的在线文档仍沿用原规则；其他在线文档和本地文档会采用文档声明的服务地址，在线文档未声明时回退到文档地址的源站。依赖前端代理的项目重新生成后，请确认实际请求地址。
+- 批量转换遇到缺少 `url` 和 `input` 的配置项时，会标明配置项名称并停止，不再静默跳过。
+
 [2.0.3] - 2026-12-09
 
 - 修复使用 Axios 1.22.0 的业务项目中，生成的 `http-client.ts` 无法通过类型检查的问题。保留 `Promise<T>` 返回类型和原有响应处理行为，并验证了 Axios 1.6.2 的兼容性。

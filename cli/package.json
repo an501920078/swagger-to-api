@@ -3,6 +3,11 @@
   "version": "0.1.1",
   "description": "在终端将 Swagger/OpenAPI 转换为 TypeScript API 客户端",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/an501920078/swagger-to-api.git",
+    "directory": "cli"
+  },
   "bin": {
     "swagger-to-api": "./dist/cli.js"
   },
