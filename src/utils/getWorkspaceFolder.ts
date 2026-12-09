@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
-import { WorkspaceFolderResult } from '../types';
+interface WorkspaceFolderResult {
+    workspaceFolderFsPath: string;
+    workspaceFolderUri?: vscode.Uri;
+}
 
 export const getWorkspaceFolder = (): WorkspaceFolderResult => {
     let workspaceFolderFsPath = '';

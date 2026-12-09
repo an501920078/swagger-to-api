@@ -1,5 +1,47 @@
 # swagger-to-api README
 
+保留 VS Code 的手动转换方式，也可以使用独立 CLI 在终端、AI 开发流程或 CI 中生成 API。两个入口共用转换逻辑和默认模板。
+
+## 终端、AI 和 CI 接入
+
+CLI 不需要安装 VS Code。当前可在本仓库执行 `pnpm install`、`pnpm run pack:cli`，然后在业务项目中安装生成的压缩包：
+
+```sh
+pnpm add -D /path/to/swagger-to-api/dist/swagger-to-api-files-cli-0.1.0.tgz
+pnpm exec swagger-to-api
+```
+
+生成的客户端默认使用 Axios。如果前端项目还未声明运行依赖，请执行 `pnpm add axios`。
+
+默认只在命令的当前目录按 `.cjs`、`.js`、`.json` 的顺序查找 `swaggerToApiConfig`。也可以在任意目录指定配置：
+
+```sh
+pnpm exec swagger-to-api --config ./frontend/swaggerToApiConfig.json
+```
+
+CLI 默认以配置文件所在目录为项目目录。若配置了 `workspaceFolder`，绝对路径直接使用，相对路径以配置文件所在目录为基准。相对 `input`、生成选项中的 `output` 和 `templates` 均以项目目录为基准；默认输出到 `src/api/<name>`，优先使用该项目下的 `swaggerToApiTemplates`。生成了常规 Axios `Api` 模块时会补齐 `index.ts`；如果生成的客户端按其他模块拆分，请直接导入相应模块。正常重跑不会覆盖已有 `index.ts`，但显式设置 `options.cleanOutput: true` 会清理生成目录。
+
+最小配置（在项目目录准备后端导出的 `openapi.json`）：
+
+```json
+{
+    "swaggerUrls": [
+        { "name": "backend", "input": "./openapi.json" }
+    ]
+}
+```
+
+如果后端只能提供在线文档，将 `input` 换成 `url`。在业务项目的 `package.json` 中添加脚本：
+
+```json
+{
+    "scripts": {
+        "api:sync": "swagger-to-api"
+    }
+}
+```
+
+可在业务项目的 `AGENTS.md` 中约定：**修改后端接口后，先导出最新的 OpenAPI（或确认 Swagger URL 已提供最新文档），再运行 `pnpm run api:sync`。成功后才修改前端调用，最后执行 `pnpm run type-check`。不要手改生成文件。** 如果业务项目已提供导出脚本，可将 `api:sync` 改为 `pnpm run openapi:export && swagger-to-api`，让 AI 一次执行到底。CLI 失败会返回非零退出码，并注明出错的 API 或配置。
 
 # 添加默认配置文件
 

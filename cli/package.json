@@ -1,0 +1,17 @@
+{
+  "name": "swagger-to-api-files-cli",
+  "version": "0.1.0",
+  "description": "在终端将 Swagger/OpenAPI 转换为 TypeScript API 客户端",
+  "license": "MIT",
+  "bin": {
+    "swagger-to-api": "./dist/cli.js"
+  },
+  "files": ["dist"],
+  "engines": {
+    "node": ">=18.3.0"
+  },
+  "dependencies": {
+    "axios": "1.6.2",
+    "swagger-typescript-api": "13.0.23"
+  }
+}

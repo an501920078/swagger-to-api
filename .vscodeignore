@@ -1,6 +1,10 @@
 .vscode/**
 .vscode-test/**
 src/**
+cli/**
+CLI-PLAN.md
+tsconfig.cli.json
+dist/*.tgz
 test/**
 test_e2e_tmp/**
 .gitignore

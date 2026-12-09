@@ -36,8 +36,8 @@ export function activate(context: vscode.ExtensionContext) {
 			} else {
 				vscode.window.showErrorMessage('获取当前工作区失败');
 			}
-		} catch (error: any) {
-			vscode.window.showErrorMessage(String(error?.message || error));
+		} catch (error) {
+			vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
 		}
 	});
 
@@ -47,7 +47,7 @@ export function activate(context: vscode.ExtensionContext) {
 			try {
 				copyTemplates(workspaceFolder);
 				vscode.window.showInformationMessage('templates 已复制到当前根目录');
-			} catch (error: any) {
+			} catch (error) {
 				vscode.window.showErrorMessage(String(error));
 			}
 		} else {
@@ -61,7 +61,7 @@ export function activate(context: vscode.ExtensionContext) {
 			try {
 				copyConfigFile(workspaceFolder);
 				vscode.window.showInformationMessage('config 已生成默认模板');
-			} catch (error: any) {
+			} catch (error) {
 				vscode.window.showErrorMessage(String(error));
 			}
 		} else {

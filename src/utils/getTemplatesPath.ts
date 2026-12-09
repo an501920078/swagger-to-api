@@ -1,16 +1,10 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import * as fs from 'fs';
 import { TransitionFolder } from './Constant';
+import { getBundledTemplatesPath } from '../transition';
 
 export const getTemplatesPath = async (): Promise<string> => {
-    let templatesPath = path.resolve(__dirname, './templates');
-    if (!fs.existsSync(templatesPath)) {
-        templatesPath = path.resolve(__dirname, '../src/transition/templates');
-    }
-    if (!fs.existsSync(templatesPath)) {
-        templatesPath = path.resolve(__dirname, '../transition/templates');
-    }
+    let templatesPath = getBundledTemplatesPath();
 
     const files = await vscode.workspace.findFiles(`${TransitionFolder}/**`, '**/node_modules/**', 1);
     if (files.length > 0) {

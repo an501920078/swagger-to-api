@@ -67,7 +67,10 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
+    "typecheck": "pnpm run type-check",
+    "prepare:cli": "tsc -p tsconfig.cli.json && node cli/stage-assets.cjs",
+    "pack:cli": "pnpm run prepare:cli && pnpm --dir cli pack --pack-destination ../dist",
     "vscode:prepublish": "pnpm run build",
     "package": "npx @vscode/vsce package --no-dependencies",
     "publish": "npx @vscode/vsce publish --no-dependencies",

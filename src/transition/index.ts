@@ -1,103 +1,102 @@
-import { generateApi } from 'swagger-typescript-api';
+import { generateApi, type GenerateApiParams } from 'swagger-typescript-api';
 import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TransitionFolder, ConfigName } from '../utils/Constant';
+import type { SwaggerToApiOption, SwaggerUrlItem } from '../types';
 
-export const swaggerToApi = async (option: any = {}): Promise<void> => {
-    const toApi = async (item: any) => {
-        const objParams: any = {};
-        if (item.url) {
-            const instance = axios.create();
-            const data = await instance.get(item.url);
-            objParams.spec = data.data;
-        }
-        if (!item.url && item.input) {
-            objParams.input = path.resolve(option.workspaceFolder, item.input);
-        }
+type SwaggerSpec = Extract<GenerateApiParams, { spec: unknown }>['spec'];
 
-        if (!item.url && !item.input) {
-            return;
-        }
+async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): Promise<void> {
+    let source: { spec: SwaggerSpec } | { input: string };
+    if (item.url) {
+        source = { spec: (await axios.get<SwaggerSpec>(item.url)).data };
+    } else if (item.input) {
+        source = { input: item.input };
+    } else {
+        throw new Error('请配置 url 或 input');
+    }
 
-        const outputDir = path.resolve(option.workspaceFolder, `./src/api/${item.name}`);
-        const baseUrl = item.url?.split('/swagger/')[0] ?? '';
-        await generateApi({
-            name: item.name,
-            output: outputDir,
-            modular: true,
-            templates: option.templatesPath,
-            httpClientType: "axios",
-            generateRouteTypes: true,
-            hooks: {
-                onPrepareConfig: (currentConfiguration: any) => {
-                    currentConfiguration.apiConfig.baseUrl = baseUrl;
-                    return currentConfiguration;
+    const params: GenerateApiParams = {
+        name: item.name,
+        output: path.resolve(option.workspaceFolder, 'src/api', item.name),
+        modular: true,
+        templates: option.templatesPath,
+        httpClientType: 'axios',
+        generateRouteTypes: true,
+        hooks: {
+            onPrepareConfig: (configuration) => {
+                if (item.url?.includes('/swagger/')) {
+                    configuration.apiConfig.baseUrl = item.url.split('/swagger/')[0];
+                } else if (item.url && !configuration.apiConfig.baseUrl) {
+                    configuration.apiConfig.baseUrl = new URL(item.url).origin;
                 }
+                return configuration;
             },
-            codeGenConstructs: (_struct: any) => ({
-                Keyword: {
-                    Number: "number",
-                    String: "string",
-                    Boolean: "boolean",
-                    Any: "any",
-                    Void: "void",
-                    Unknown: "unknown",
-                    Null: "null",
-                    Undefined: "undefined",
-                    Object: "any",
-                    File: "File",
-                    Date: "Date",
-                    Type: "type",
-                    Enum: "enum",
-                    Interface: "interface",
-                    Array: "Array",
-                    Record: "Record",
-                    Intersection: "&",
-                    Union: "|",
-                },
-            }),
-            ...objParams,
-            ...(option.baseOptions ?? {}),
-            ...(item.options ?? {})
-        } as any);
-
-        const indexPath = path.resolve(outputDir, 'index.ts');
-        fs.access(indexPath, (err) => {
-            if (!err) {
-                console.error('myfile already exists');
-                return;
-            }
-            const content =
-                `import { Api } from "./Api";
-//import AddInterceptor from "../AxiosInterceptor"
-const api = new Api({baseURL:"${baseUrl}"})
-//AddInterceptor(api.instance)
-export default api`;
-            fs.appendFile(indexPath, content, (err) => {
-                if (err) throw err;
-                console.log('The file has been saved!');
-            });
-        });
+        },
+        codeGenConstructs: ({ Keyword }) => ({
+            Keyword: { ...Keyword, Object: 'any' },
+        }),
+        ...source,
+        ...option.baseOptions,
+        ...item.options,
     };
+    if (typeof params.output === 'string') {
+        params.output = path.resolve(option.workspaceFolder, params.output);
+    }
+    if (params.templates) {
+        params.templates = path.resolve(option.workspaceFolder, params.templates);
+    }
+    if ('input' in params) {
+        params.input = path.resolve(option.workspaceFolder, params.input);
+        await fs.promises.access(params.input);
+    }
 
-    if (option.swaggerUrls) {
-        for (let i = 0; i < option.swaggerUrls.length; i++) {
-            await toApi(option.swaggerUrls[i]);
+    const { files, configuration } = await generateApi(params);
+    // The conventional Axios entry only applies when an Api client was emitted.
+    if (!params.output || params.httpClientType !== 'axios' || params.singleHttpClient
+        || !files.some(({ fileName }) => fileName === 'Api')) {
+        return;
+    }
+
+    const indexPath = path.join(params.output, 'index.ts');
+    const baseUrl = JSON.stringify(configuration.apiConfig.baseUrl ?? '');
+    const content = `import { Api } from "./Api";
+//import AddInterceptor from "../AxiosInterceptor"
+const api = new Api({baseURL:${baseUrl}})
+//AddInterceptor(api.instance)
+export default api
+`;
+    try {
+        await fs.promises.writeFile(indexPath, content, { flag: 'wx' });
+    } catch (error) {
+        if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) {
+            throw error;
+        }
+    }
+}
+
+export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> => {
+    for (const item of option.swaggerUrls) {
+        try {
+            await generateItem(item, option);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            throw new Error(`[${item.name}] ${message}`, { cause: error });
         }
     }
 };
 
+export function getBundledTemplatesPath(): string {
+    const packagedTemplates = path.join(__dirname, 'templates');
+    return fs.existsSync(packagedTemplates)
+        ? packagedTemplates
+        : path.resolve(__dirname, '../src/transition/templates');
+}
+
 export const copyTemplates = (targetPath: string): void => {
-    let templatesPath = path.resolve(__dirname, './templates');
-    if (!fs.existsSync(templatesPath)) {
-        templatesPath = path.resolve(__dirname, '../src/transition/templates');
-    }
-    if (!fs.existsSync(templatesPath)) {
-        templatesPath = path.resolve(__dirname, '../transition/templates');
-    }
     const targetFullPath = path.resolve(targetPath, `./${TransitionFolder}`);
-    fs.cpSync(templatesPath, targetFullPath, { recursive: true });
+    fs.cpSync(getBundledTemplatesPath(), targetFullPath, { recursive: true });
 };
 
 export const copyConfigFile = (targetPath: string): void => {
