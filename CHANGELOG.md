@@ -4,6 +4,13 @@ All info about changes
 
 # Released
 
+[2.1.1] - 2026-12-28
+
+- 调整转换快捷键为 `ctrl+shift+alt+t` / `cmd+shift+alt+t`，避免冲突 VS Code 原生重开标签页快捷键；右键菜单与快捷键条件补充 `.json` 匹配，支持直接右键配置文件精准加载，批量转换展示逐项进度，生成模板或默认配置覆盖前增加弹窗确认。
+- 统一并加固扩展与 CLI 的配置校验和读取：校验 API 目录名合法性、重名与空 `output` 路径，透出配置文件真实的语法/加载错误，对 ESM 项目的 `.js` 配置统一提示改名为 `.cjs` 或 `.json`，并按配置文件所在目录解析相对 `workspaceFolder`。
+- 修复转换与模板问题：在线文档请求增加 30 秒超时和 JSON 响应校验；自定义 `hooks.onPrepareConfig` 不再覆盖默认 `baseUrl` 推断；`toJS` 模式自动生成 `index.js`；修复非 Axios 客户端（`fetch`）模板委托、`createFormData` 对 `FormData` 实例的处理、`baseURL` 转义及 `procedure-call.ejs` / `api.ejs` 类型生成问题。
+- 升级 `axios` 至 `^1.23.0` 等依赖并完善单元测试与发布工作流校验（同步发布 CLI `0.1.3`）。
+
 [2.1.0] - 2026-12-09
 
 - 新增独立的 [`swagger-to-api-files-cli`](https://www.npmjs.com/package/swagger-to-api-files-cli)。无需安装 VS Code，即可在终端、CI 或 AI 开发流程中将 Swagger/OpenAPI 转换为 TypeScript API 客户端。CLI 与扩展共用转换逻辑和默认模板，单独安装，不随 VSIX 分发。
