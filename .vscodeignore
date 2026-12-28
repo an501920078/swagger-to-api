@@ -3,7 +3,6 @@
 .vscode-test/**
 src/**
 cli/**
-CLI-PLAN.md
 tsconfig.cli.json
 dist/*.tgz
 test/**
@@ -13,10 +12,9 @@ test_e2e_tmp/**
 .npmrc
 pnpm-lock.yaml
 pnpm-workspace.yaml
-vsc-extension-quickstart.md
 **/jsconfig.json
 **/tsconfig.json
 vite.config.mts
 **/*.map
-**/.eslintrc.json
+eslint.config.mjs
 *.vsix

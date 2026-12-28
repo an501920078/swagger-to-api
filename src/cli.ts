@@ -1,53 +1,11 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { getBundledTemplatesPath, swaggerToApi } from './transition';
-import type { SwaggerToApiConfig, SwaggerUrlItem } from './types';
-import { ConfigName, TransitionFolder } from './utils/Constant';
+import { resolveTemplatesPath, swaggerToApi } from './transition';
+import { ConfigName } from './utils/Constant';
 import { configExtensions, readConfig } from './utils/readConfig';
-
-function isObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isNonEmptyString(value: unknown): value is string {
-    return typeof value === 'string' && value.trim().length > 0;
-}
-
-function validateConfig(value: unknown): asserts value is SwaggerToApiConfig & { swaggerUrls: SwaggerUrlItem[] } {
-    if (!isObject(value) || !Array.isArray(value.swaggerUrls) || value.swaggerUrls.length === 0) {
-        throw new Error('配置中的 swaggerUrls 必须是非空数组');
-    }
-    if (value.workspaceFolder !== undefined && !isNonEmptyString(value.workspaceFolder)) {
-        throw new Error('workspaceFolder 必须是非空路径');
-    }
-    if (value.options !== undefined && !isObject(value.options)) {
-        throw new Error('options 必须是对象');
-    }
-
-    const names = new Set<string>();
-    for (const [index, item] of (value.swaggerUrls as unknown[]).entries()) {
-        if (!isObject(item) || !isNonEmptyString(item.name)
-            || /[<>:"/\\|?*]/.test(item.name) || /[. ]$/.test(item.name)) {
-            throw new Error(`swaggerUrls[${index}].name 必须是有效的目录名`);
-        }
-        const key = item.name.toLowerCase();
-        if (names.has(key)) {
-            throw new Error(`重复的 API 名称：${item.name}`);
-        }
-        names.add(key);
-
-        if ((item.url !== undefined && !isNonEmptyString(item.url))
-            || (item.input !== undefined && !isNonEmptyString(item.input))
-            || (item.url === undefined && item.input === undefined)) {
-            throw new Error(`[${item.name}] 请提供有效的 url 或 input`);
-        }
-        if (item.options !== undefined && !isObject(item.options)) {
-            throw new Error(`[${item.name}] options 必须是对象`);
-        }
-    }
-}
+import { validateConfig } from './utils/validateConfig';
 
 async function main(): Promise<void> {
     const { values } = parseArgs({
@@ -72,13 +30,11 @@ async function main(): Promise<void> {
     const config = readConfig(configPath);
     validateConfig(config);
     const workspaceFolder = resolve(dirname(configPath), config.workspaceFolder ?? '.');
-    const customTemplates = join(workspaceFolder, TransitionFolder);
-    const hasCustomTemplates = statSync(customTemplates, { throwIfNoEntry: false })?.isDirectory()
-        && readdirSync(customTemplates).length > 0;
+    const templatesPath = resolveTemplatesPath(workspaceFolder);
 
     await swaggerToApi({
         workspaceFolder,
-        templatesPath: hasCustomTemplates ? customTemplates : getBundledTemplatesPath(),
+        templatesPath,
         swaggerUrls: config.swaggerUrls,
         baseOptions: config.options,
     });

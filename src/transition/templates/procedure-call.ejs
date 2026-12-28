@@ -72,7 +72,7 @@ const describeReturnType = () => {
           return `Promise<${type}>`
         }
         default: {
-          return `Promise<HttpResponse<${type}, ${errorType}>`
+          return `Promise<HttpResponse<${type}, ${errorType}>>`
         }
     }
 }

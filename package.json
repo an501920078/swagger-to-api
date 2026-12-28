@@ -19,11 +19,6 @@
   "bugs": {
     "url": "https://github.com/an501920078/swagger-to-api/issues"
   },
-  "activationEvents": [
-    "onCommand:swagger-to-api.transition",
-    "onCommand:swagger-to-api.addtemplates",
-    "onCommand:swagger-to-api.addconfig"
-  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
@@ -46,9 +41,9 @@
     "keybindings": [
       {
         "command": "swagger-to-api.transition",
-        "key": "ctrl+shift+t",
-        "mac": "cmd+shift+t",
-        "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
+        "key": "ctrl+shift+alt+t",
+        "mac": "cmd+shift+alt+t",
+        "when": "resourceExtname =~ /\\.(?:[cm]?[jt]sx?|json)$/"
       }
     ],
     "menus": {
@@ -56,41 +51,43 @@
         {
           "command": "swagger-to-api.transition",
           "group": "1_swagger-to-api",
-          "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
+          "when": "resourceExtname =~ /\\.(?:[cm]?[jt]sx?|json)$/"
         }
       ],
       "explorer/context": [
         {
           "command": "swagger-to-api.transition",
           "group": "1_swagger-to-api",
-          "when": "resourceExtname =~ /\\.[cm]?[jt]sx?/"
+          "when": "resourceExtname =~ /\\.(?:[cm]?[jt]sx?|json)$/"
         }
       ]
     }
   },
   "scripts": {
-    "dev": "vite build --watch",
+    "dev": "vite build --mode development --watch",
     "build": "tsc --noEmit && vite build",
     "type-check": "tsc --noEmit",
-    "typecheck": "pnpm run type-check",
-    "prepare:cli": "tsc -p tsconfig.cli.json && node cli/stage-assets.cjs",
+    "prepare:cli": "node cli/stage-assets.cjs --clean && tsc -p tsconfig.cli.json && node cli/stage-assets.cjs",
     "pack:cli": "pnpm run prepare:cli && pnpm --dir cli pack --pack-destination ../dist",
     "vscode:prepublish": "pnpm run build",
-    "package": "npx @vscode/vsce package --no-dependencies",
-    "publish": "npx @vscode/vsce publish --no-dependencies",
-    "lint": "eslint src/ --ext .ts",
+    "package": "pnpm exec vsce package --no-dependencies",
+    "publish": "pnpm exec vsce publish --no-dependencies",
+    "lint": "eslint src",
+    "test:unit": "pnpm run prepare:cli && node --test test/unit/*.test.cjs",
+    "test:e2e": "node ./test/runTest.js",
     "pretest": "pnpm run lint",
-    "test": "node ./test/runTest.js"
+    "test": "pnpm run test:unit"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.3",
     "@types/node": "~26.4.1",
-    "@types/vscode": "^1.84.0",
+    "@types/vscode": "^1.94.0",
     "@typescript-eslint/eslint-plugin": "^8.69.0",
     "@typescript-eslint/parser": "^8.69.0",
     "@vscode/test-electron": "^2.3.6",
-    "axios": "1.6.2",
-    "eslint": "^8.52.0",
+    "@vscode/vsce": "^4.1.1",
+    "axios": "^1.23.0",
+    "eslint": "^9.39.0",
     "glob": "^10.3.10",
     "mocha": "^10.2.0",
     "swagger-typescript-api": "13.0.23",

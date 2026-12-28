@@ -1,21 +1,55 @@
-import { generateApi, type GenerateApiParams } from 'swagger-typescript-api';
+import { generateApi, type GenerateApiParams, type Hooks } from 'swagger-typescript-api';
 import axios from 'axios';
-import * as fs from 'fs';
-import * as path from 'path';
-import { TransitionFolder, ConfigName } from '../utils/Constant';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { TransitionFolder } from '../utils/Constant';
 import type { SwaggerToApiOption, SwaggerUrlItem } from '../types';
 
 type SwaggerSpec = Extract<GenerateApiParams, { spec: unknown }>['spec'];
 
+function mergeHooks(
+    defaultOnPrepareConfig: NonNullable<Hooks['onPrepareConfig']>,
+    baseHooks?: Partial<Hooks>,
+    itemHooks?: Partial<Hooks>,
+): Partial<Hooks> {
+    const merged: Partial<Hooks> = {
+        ...baseHooks,
+        ...itemHooks,
+    };
+    const userOnPrepareConfig = itemHooks?.onPrepareConfig ?? baseHooks?.onPrepareConfig;
+    merged.onPrepareConfig = <C extends Parameters<NonNullable<Hooks['onPrepareConfig']>>[0]>(
+        configuration: C,
+    ): C | undefined => {
+        const prepared = defaultOnPrepareConfig(configuration) ?? configuration;
+        return userOnPrepareConfig ? userOnPrepareConfig(prepared) : prepared;
+    };
+    return merged;
+}
+
 async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): Promise<void> {
     let source: { spec: SwaggerSpec } | { input: string };
     if (item.url) {
-        source = { spec: (await axios.get<SwaggerSpec>(item.url)).data };
+        const response = await axios.get<unknown>(item.url, { timeout: 30_000 });
+        if (typeof response.data !== 'object' || response.data === null || Array.isArray(response.data)) {
+            throw new Error('URL 返回的不是有效的 Swagger/OpenAPI JSON 文档，请确认地址直接返回 JSON 而不是 Swagger UI 页面');
+        }
+        source = { spec: response.data as SwaggerSpec };
     } else if (item.input) {
         source = { input: item.input };
     } else {
         throw new Error('请配置 url 或 input');
     }
+
+    const defaultOnPrepareConfig: NonNullable<Hooks['onPrepareConfig']> = (configuration) => {
+        if (item.url?.includes('/swagger/')) {
+            configuration.apiConfig.baseUrl = item.url.split('/swagger/')[0];
+        } else if (item.url && !configuration.apiConfig.baseUrl) {
+            configuration.apiConfig.baseUrl = new URL(item.url).origin;
+        }
+        return configuration;
+    };
+
+    const hooks = mergeHooks(defaultOnPrepareConfig, option.baseOptions?.hooks, item.options?.hooks);
 
     const params: GenerateApiParams = {
         name: item.name,
@@ -24,22 +58,13 @@ async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): P
         templates: option.templatesPath,
         httpClientType: 'axios',
         generateRouteTypes: true,
-        hooks: {
-            onPrepareConfig: (configuration) => {
-                if (item.url?.includes('/swagger/')) {
-                    configuration.apiConfig.baseUrl = item.url.split('/swagger/')[0];
-                } else if (item.url && !configuration.apiConfig.baseUrl) {
-                    configuration.apiConfig.baseUrl = new URL(item.url).origin;
-                }
-                return configuration;
-            },
-        },
         codeGenConstructs: ({ Keyword }) => ({
             Keyword: { ...Keyword, Object: 'any' },
         }),
         ...source,
         ...option.baseOptions,
         ...item.options,
+        hooks,
     };
     if (typeof params.output === 'string') {
         params.output = path.resolve(option.workspaceFolder, params.output);
@@ -47,7 +72,7 @@ async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): P
     if (params.templates) {
         params.templates = path.resolve(option.workspaceFolder, params.templates);
     }
-    if ('input' in params) {
+    if ('input' in params && typeof params.input === 'string' && params.input.length > 0) {
         params.input = path.resolve(option.workspaceFolder, params.input);
         await fs.promises.access(params.input);
     }
@@ -59,7 +84,8 @@ async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): P
         return;
     }
 
-    const indexPath = path.join(params.output, 'index.ts');
+    const indexFileName = params.toJS ? 'index.js' : 'index.ts';
+    const indexPath = path.join(params.output, indexFileName);
     const baseUrl = JSON.stringify(configuration.apiConfig.baseUrl ?? '');
     const content = `import { Api } from "./Api";
 //import AddInterceptor from "../AxiosInterceptor"
@@ -77,7 +103,9 @@ export default api
 }
 
 export const swaggerToApi = async (option: SwaggerToApiOption): Promise<void> => {
-    for (const item of option.swaggerUrls) {
+    const total = option.swaggerUrls.length;
+    for (const [index, item] of option.swaggerUrls.entries()) {
+        option.onProgress?.({ current: index + 1, total, name: item.name });
         try {
             await generateItem(item, option);
         } catch (error) {
@@ -94,21 +122,21 @@ export function getBundledTemplatesPath(): string {
         : path.resolve(__dirname, '../src/transition/templates');
 }
 
-export const copyTemplates = (targetPath: string): void => {
-    const targetFullPath = path.resolve(targetPath, `./${TransitionFolder}`);
-    fs.cpSync(getBundledTemplatesPath(), targetFullPath, { recursive: true });
-};
+function hasCustomTemplatesDir(dir: string): boolean {
+    const candidate = path.join(dir, TransitionFolder);
+    return fs.statSync(candidate, { throwIfNoEntry: false })?.isDirectory() === true
+        && fs.readdirSync(candidate).length > 0;
+}
 
-export const copyConfigFile = (targetPath: string): void => {
-    let configPath = path.resolve(__dirname, `./config/${ConfigName}.cjs`);
-    if (!fs.existsSync(configPath)) {
-        configPath = path.resolve(__dirname, `../src/utils/${ConfigName}.cjs`);
+export function resolveTemplatesPath(workspaceFolder: string, fallbackWorkspaceFolder?: string): string {
+    if (hasCustomTemplatesDir(workspaceFolder)) {
+        return path.join(workspaceFolder, TransitionFolder);
     }
-    if (!fs.existsSync(configPath)) {
-        configPath = path.resolve(__dirname, `../utils/${ConfigName}.cjs`);
+    if (fallbackWorkspaceFolder && path.resolve(fallbackWorkspaceFolder) !== path.resolve(workspaceFolder)
+        && hasCustomTemplatesDir(fallbackWorkspaceFolder)) {
+        return path.join(fallbackWorkspaceFolder, TransitionFolder);
     }
-    const targetFullPath = path.resolve(targetPath, `./${ConfigName}.cjs`);
-    fs.copyFileSync(configPath, targetFullPath);
-};
+    return getBundledTemplatesPath();
+}
 
-export default { swaggerToApi, copyTemplates, copyConfigFile };
+export default { swaggerToApi, getBundledTemplatesPath, resolveTemplatesPath };

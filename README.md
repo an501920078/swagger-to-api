@@ -80,7 +80,7 @@ CLI 默认以配置文件所在目录为项目目录。若配置了 `workspaceFo
 * `options`: 会作为参数传入generateApi，覆盖默认参数. 单个item配置高于 整体优先级
 
 * 完成配置后使用右键 `转换Swagger到API` 
-* 快捷键 `ctrl+shift+t`  or `cmd+shift+t` 
+* 快捷键 `ctrl+shift+alt+t`  or `cmd+shift+alt+t` 
 * vscode命令行`Ctrl+Shift+P` => 输入选择 `转换Swagger到API`
 * 任意指令完成API转换
 
