@@ -60,13 +60,7 @@ test('readConfig gives clear guidance on ESM .js configs', () => {
         fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}', 'utf8');
         const esmFile = path.join(dir, 'swaggerToApiConfig.js');
         fs.writeFileSync(esmFile, 'export default { swaggerUrls: [] };', 'utf8');
-        try {
-            const loaded = readConfig(esmFile);
-            // Node 22+ may support require(esm) natively; either path is acceptable as long as it doesn't crash unexpectedly
-            assert.ok(loaded);
-        } catch (error) {
-            assert.match(error.message, /\.cjs|\.json/);
-        }
+        assert.throws(() => readConfig(esmFile), /\.cjs|\.json/);
     });
 });
 

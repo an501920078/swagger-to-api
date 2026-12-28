@@ -67,6 +67,9 @@ async function generateItem(item: SwaggerUrlItem, option: SwaggerToApiOption): P
         hooks,
     };
     if (typeof params.output === 'string') {
+        if (params.output.trim().length === 0) {
+            throw new Error('output 必须是非空路径或 false');
+        }
         params.output = path.resolve(option.workspaceFolder, params.output);
     }
     if (params.templates) {

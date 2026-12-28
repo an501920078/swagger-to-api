@@ -218,3 +218,28 @@ test('supports fetch httpClientType and toJS output', async () => {
         assert.equal(fs.existsSync(path.join(dir, 'src/api/jsApi/index.ts')), false);
     });
 });
+
+test('rejects empty or whitespace output before touching workspaceFolder', async () => {
+    await withTempDir(async (dir) => {
+        const specPath = path.join(dir, 'openapi.json');
+        const sentinelPath = path.join(dir, 'keep.txt');
+        fs.writeFileSync(specPath, JSON.stringify(apiPrefixedSpec), 'utf8');
+        fs.writeFileSync(sentinelPath, 'do not delete', 'utf8');
+
+        for (const badOutput of ['', '   ']) {
+            await assert.rejects(
+                () => swaggerToApi({
+                    workspaceFolder: dir,
+                    templatesPath: getBundledTemplatesPath(),
+                    swaggerUrls: [{
+                        name: 'emptyOut',
+                        input: './openapi.json',
+                        options: { output: badOutput, cleanOutput: true },
+                    }],
+                }),
+                /output/,
+            );
+            assert.equal(fs.readFileSync(sentinelPath, 'utf8'), 'do not delete');
+        }
+    });
+});
